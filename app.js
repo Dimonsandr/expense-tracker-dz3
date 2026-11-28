@@ -1,0 +1,90 @@
+'use strict';
+
+(() => {
+  const M = ExpenseModel;
+  const $ = id => document.getElementById(id);
+  let expenses = [];
+  let storageReadable = true;
+  try {
+    expenses = M.restore(localStorage.getItem(M.STORAGE_KEY));
+  } catch {
+    storageReadable = false;
+    $('storage-warning').hidden = false;
+    $('storage-warning').textContent = 'Не удалось прочитать сохранённые расходы. Данные не перезаписаны. Откройте приложение в обычном режиме браузера; если сохранение повреждено, сначала сохраните его копию перед очисткой данных сайта.';
+    $('add-expense').disabled = true;
+  }
+
+  function persist(nextExpenses) {
+    if (!storageReadable) return false;
+    try {
+      localStorage.setItem(M.STORAGE_KEY, M.serialize(nextExpenses));
+      expenses = nextExpenses;
+      $('storage-warning').hidden = true;
+      return true;
+    } catch {
+      $('storage-warning').hidden = false;
+      $('storage-warning').textContent = 'Изменение не сохранено: браузер не разрешил запись или хранилище заполнено. Список не изменён. Проверьте настройки хранения данных.';
+      $('status').textContent = '';
+      return false;
+    }
+  }
+
+  function render() {
+    $('expenses').replaceChildren();
+    $('total').textContent = M.formatMoney(M.sumMinor(expenses));
+    $('count').textContent = String(expenses.length);
+    $('empty-state').hidden = expenses.length > 0;
+    for (const entry of [...expenses].reverse()) {
+      const li = document.createElement('li');
+      li.className = 'expense-row';
+      li.dataset.id = entry.id;
+      const icon = document.createElement('span');
+      icon.className = 'category-icon category-' + entry.category;
+      icon.textContent = M.CATEGORIES[entry.category].slice(0,1);
+      icon.setAttribute('aria-hidden', 'true');
+      const details = document.createElement('div');
+      details.className = 'expense-details';
+      const title = document.createElement('strong');
+      title.textContent = M.CATEGORIES[entry.category];
+      const date = document.createElement('time');
+      date.dateTime = entry.date;
+      date.textContent = M.formatDate(entry.date);
+      details.append(title, date);
+      if (entry.note) {
+        const note = document.createElement('p');
+        note.className = 'expense-note';
+        note.textContent = entry.note;
+        details.append(note);
+      }
+      const amount = document.createElement('strong');
+      amount.className = 'expense-amount';
+      amount.textContent = M.formatMoney(entry.amountMinor);
+      li.append(icon, details, amount);
+      $('expenses').append(li);
+    }
+  }
+
+  $('date').value = M.localToday();
+  $('expense-form').addEventListener('submit', event => {
+    event.preventDefault();
+    $('form-error').hidden = true;
+    $('amount').removeAttribute('aria-invalid');
+    try {
+      if (expenses.length >= M.MAX_ENTRIES) throw new Error('Достигнут предел: 5 000 записей.');
+      const id = globalThis.crypto?.randomUUID?.() || 'expense-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      const entry = M.createExpense({amount:$('amount').value, category:$('category').value, date:$('date').value, note:$('note').value}, id);
+      if (!persist([...expenses, entry])) return;
+      render();
+      $('amount').value = '';
+      $('note').value = '';
+      $('amount').focus();
+      $('status').textContent = 'Расход добавлен и сохранён в этом браузере.';
+    } catch (error) {
+      $('form-error').textContent = error.message;
+      $('form-error').hidden = false;
+      $('amount').setAttribute('aria-invalid', 'true');
+    }
+  });
+
+  render();
+})();
