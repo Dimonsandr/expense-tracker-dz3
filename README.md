@@ -4,6 +4,8 @@
 
 Репозиторий для сдачи: https://github.com/Dimonsandr/expense-tracker-dz3
 
+Открыть приложение: https://dimonsandr.github.io/expense-tracker-dz3/
+
 ## Что умеет
 
 - [Добавить трату](specs/001-add-expense.md): сумма, категория, дата и комментарий; проверка ввода и сохранение после F5.
