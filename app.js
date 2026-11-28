@@ -34,6 +34,19 @@
     $('total').textContent = M.formatMoney(M.sumMinor(expenses));
     $('count').textContent = String(expenses.length);
     $('empty-state').hidden = expenses.length > 0;
+    const totals = M.categoryTotals(expenses);
+    $('category-totals').replaceChildren();
+    for (const [category, label] of Object.entries(M.CATEGORIES)) {
+      const item = document.createElement('div');
+      const name = document.createElement('dt');
+      name.textContent = label;
+      const value = document.createElement('dd');
+      value.id = 'category-' + category;
+      value.dataset.categoryTotal = category;
+      value.textContent = M.formatMoney(totals[category]);
+      item.append(name, value);
+      $('category-totals').append(item);
+    }
     for (const entry of [...expenses].reverse()) {
       const li = document.createElement('li');
       li.className = 'expense-row';

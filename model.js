@@ -55,8 +55,13 @@ globalThis.ExpenseModel = (() => {
 
   const serialize = expenses => JSON.stringify({version:1, expenses});
   const sumMinor = expenses => expenses.reduce((sum, entry) => sum + entry.amountMinor, 0);
+  function categoryTotals(expenses) {
+    const totals = Object.fromEntries(Object.keys(CATEGORIES).map(key => [key, 0]));
+    for (const entry of expenses) totals[entry.category] += entry.amountMinor;
+    return totals;
+  }
   const formatMoney = amountMinor => new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}).format(amountMinor / 100) + ' ₸';
   const formatDate = iso => iso.split('-').reverse().join('.');
 
-  return Object.freeze({STORAGE_KEY, MAX_ENTRIES, CATEGORIES, parseAmount, localToday, validDate, validateExpense, createExpense, restore, serialize, sumMinor, formatMoney, formatDate});
+  return Object.freeze({STORAGE_KEY, MAX_ENTRIES, CATEGORIES, parseAmount, localToday, validDate, validateExpense, createExpense, restore, serialize, sumMinor, categoryTotals, formatMoney, formatDate});
 })();

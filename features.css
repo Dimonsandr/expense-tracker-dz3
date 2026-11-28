@@ -1,0 +1,10 @@
+.category-section { margin: 0 0 28px; }
+.category-section > h2 { font-size: 12px; color: #778295; letter-spacing: 0; font-weight: 500; margin-bottom: 12px; }
+.category-totals { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; margin: 0; }
+.category-totals > div { border-top: 2px solid #dfe5f5; padding: 12px 0 0; min-width: 0; }
+.category-totals dt { font-size: 11px; color: #7c879b; margin-bottom: 8px; }
+.category-totals dd { font-size: 15px; font-weight: 650; margin: 0; overflow-wrap: anywhere; }
+@media(max-width:500px) {
+  .category-totals { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px 10px; }
+  .category-totals dd { font-size: 13px; }
+}
