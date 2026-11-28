@@ -36,6 +36,8 @@
     check('Комментарий с HTML остаётся текстом',Array.from(doc().querySelectorAll('.expense-note')).some(el=>el.textContent===html)&&!doc().querySelector('.expense-note img'));
     const model=win().ExpenseModel;
     check('Проверка календарных дат',model.validDate('2024-02-29')&&!model.validDate('2026-02-29')&&!model.validDate('2026-04-31'));
+    get('amount').value='100';get('date').value='';get('expense-form').requestSubmit();
+    check('Ошибка даты выделяет дату, а не сумму',get('date').getAttribute('aria-invalid')==='true'&&get('amount').getAttribute('aria-invalid')!=='true'&&doc().activeElement===get('date'));
     const baseline=saved().expenses.slice(0,3);
     win().localStorage.setItem(model.STORAGE_KEY,model.serialize(baseline));await reload();
     if(stage!=='add') {
