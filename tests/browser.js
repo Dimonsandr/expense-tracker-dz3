@@ -45,12 +45,18 @@
     }
     if(stage==='all') {
       const transport=doc().querySelectorAll('.expense-row')[1];
+      transport.querySelector('button').focus();
       transport.querySelector('button').click();
       check('Удаление транспорта пересчитало всё',get('count').textContent==='2'&&compact(get('total').textContent)==='1700,50₸'&&compact(get('category-transport').textContent)==='0,00₸');
+      check('Фокус сохранён после удаления',doc().activeElement.classList.contains('delete-expense'));
       await reload();check('Удаление сохранено после F5',get('count').textContent==='2'&&saved().expenses.every(e=>e.category!=='transport'));
       for(const button of [...doc().querySelectorAll('.delete-expense')])button.click();
       check('Удаление последней записи возвращает пустое состояние',get('count').textContent==='0'&&!get('empty-state').hidden&&compact(get('total').textContent)==='0,00₸');
+      check('Фокус пустого списка возвращён к сумме',doc().activeElement===get('amount'));
       await reload();check('Пустой список сохранён после F5',get('count').textContent==='0');
+      add('100','food','Первая одинаковая');add('100','food','Вторая одинаковая');
+      doc().querySelector('.delete-expense').click();
+      check('Одинаковые траты удаляются по ID',saved().expenses.length===1&&saved().expenses[0].note==='Первая одинаковая');
     }
     const storagePrototype=win().Storage.prototype;
     const original=Object.getOwnPropertyDescriptor(storagePrototype,'setItem');
@@ -58,6 +64,10 @@
     Object.defineProperty(storagePrototype,'setItem',{...original,value(){throw new Error('Имитация запрета хранения');}});
     add('100');
     check('Сбой записи не создаёт ложный успех',get('count').textContent===beforeCount&&!get('storage-warning').hidden&&get('status').textContent==='');
+    if(stage==='all') {
+      doc().querySelector('.delete-expense').click();
+      check('Сбой удаления оставляет запись на месте',get('count').textContent===beforeCount&&!get('storage-warning').hidden&&get('status').textContent==='');
+    }
     Object.defineProperty(storagePrototype,'setItem',original);
     win().localStorage.setItem(model.STORAGE_KEY,'повреждённые данные');await reload();
     check('Повреждённые данные не перезаписаны',win().localStorage.getItem(model.STORAGE_KEY)==='повреждённые данные'&&get('add-expense').disabled&&!get('storage-warning').hidden);

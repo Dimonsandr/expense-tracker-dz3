@@ -4,7 +4,12 @@
 .category-totals > div { border-top: 2px solid #dfe5f5; padding: 12px 0 0; min-width: 0; }
 .category-totals dt { font-size: 11px; color: #7c879b; margin-bottom: 8px; }
 .category-totals dd { font-size: 15px; font-weight: 650; margin: 0; overflow-wrap: anywhere; }
+.expense-row { grid-template-columns: 40px minmax(0,1fr) auto 30px; }
+.delete-expense { background: transparent; color: #a0a9b8; font-size: 24px; padding: 4px; min-width: 30px; min-height: 44px; }
+.delete-expense:hover { color: #b74444; background: #fff0f0; }
 @media(max-width:500px) {
   .category-totals { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px 10px; }
   .category-totals dd { font-size: 13px; }
+  .expense-row { grid-template-columns: 32px minmax(0,1fr) auto 28px; gap: 8px; }
+  .delete-expense { min-width: 28px; }
 }

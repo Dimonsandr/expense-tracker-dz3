@@ -73,6 +73,22 @@
       amount.className = 'expense-amount';
       amount.textContent = M.formatMoney(entry.amountMinor);
       li.append(icon, details, amount);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'delete-expense';
+      remove.textContent = '×';
+      remove.title = 'Удалить расход';
+      remove.setAttribute('aria-label', 'Удалить: ' + M.CATEGORIES[entry.category] + ', ' + M.formatMoney(entry.amountMinor) + ', ' + M.formatDate(entry.date));
+      remove.disabled = !storageReadable;
+      remove.addEventListener('click', () => {
+        const index = [...document.querySelectorAll('.delete-expense')].indexOf(remove);
+        if (!persist(expenses.filter(item => item.id !== entry.id))) return;
+        render();
+        const buttons = [...document.querySelectorAll('.delete-expense')];
+        (buttons[Math.min(Math.max(0,index), buttons.length - 1)] || $('amount')).focus();
+        $('status').textContent = 'Расход удалён. Новый список сохранён в этом браузере.';
+      });
+      li.append(remove);
       $('expenses').append(li);
     }
   }
