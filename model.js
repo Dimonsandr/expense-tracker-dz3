@@ -5,16 +5,21 @@ globalThis.ExpenseModel = (() => {
   const MAX_AMOUNT_MINOR = 99999999999;
   const MAX_ENTRIES = 5000;
   const CATEGORIES = Object.freeze({food:'Еда', transport:'Транспорт', home:'Дом', health:'Здоровье', other:'Другое'});
+  function inputError(message, field) {
+    const error = new Error(message);
+    error.field = field;
+    return error;
+  }
 
   function parseAmount(value) {
     const text = String(value).trim().replace(/[ \u00a0\u202f]/g, '');
     if (!/^(?:0|[1-9]\d{0,8})(?:[.,]\d{1,2})?$/.test(text)) {
-      throw new Error('Введите положительную сумму с точкой или запятой и не более чем двумя знаками после неё.');
+      throw inputError('Введите положительную сумму с точкой или запятой и не более чем двумя знаками после неё.', 'amount');
     }
     const [whole, fraction = ''] = text.replace(',', '.').split('.');
     const amountMinor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
     if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > MAX_AMOUNT_MINOR) {
-      throw new Error('Сумма должна быть от 0,01 до 999 999 999,99 ₸.');
+      throw inputError('Сумма должна быть от 0,01 до 999 999 999,99 ₸.', 'amount');
     }
     return amountMinor;
   }
@@ -33,10 +38,10 @@ globalThis.ExpenseModel = (() => {
 
   function validateExpense(entry) {
     if (!entry || typeof entry !== 'object' || typeof entry.id !== 'string' || !/^[\w-]{1,80}$/.test(entry.id)) throw new Error('Неверный идентификатор записи.');
-    if (!Number.isSafeInteger(entry.amountMinor) || entry.amountMinor <= 0 || entry.amountMinor > MAX_AMOUNT_MINOR) throw new Error('Неверная сохранённая сумма.');
-    if (!Object.hasOwn(CATEGORIES, entry.category)) throw new Error('Выберите категорию из списка.');
-    if (!validDate(entry.date)) throw new Error('Укажите существующую дату от 1970 до 2100 года.');
-    if (typeof entry.note !== 'string' || entry.note.length > 120) throw new Error('Комментарий должен быть не длиннее 120 символов.');
+    if (!Number.isSafeInteger(entry.amountMinor) || entry.amountMinor <= 0 || entry.amountMinor > MAX_AMOUNT_MINOR) throw inputError('Неверная сохранённая сумма.', 'amount');
+    if (!Object.hasOwn(CATEGORIES, entry.category)) throw inputError('Выберите категорию из списка.', 'category');
+    if (!validDate(entry.date)) throw inputError('Укажите существующую дату от 1970 до 2100 года.', 'date');
+    if (typeof entry.note !== 'string' || entry.note.length > 120) throw inputError('Комментарий должен быть не длиннее 120 символов.', 'note');
     return {id:entry.id, amountMinor:entry.amountMinor, category:entry.category, date:entry.date, note:entry.note};
   }
 

@@ -97,7 +97,7 @@
   $('expense-form').addEventListener('submit', event => {
     event.preventDefault();
     $('form-error').hidden = true;
-    $('amount').removeAttribute('aria-invalid');
+    for (const id of ['amount','category','date','note']) $(id).removeAttribute('aria-invalid');
     try {
       if (expenses.length >= M.MAX_ENTRIES) throw new Error('Достигнут предел: 5 000 записей.');
       const id = globalThis.crypto?.randomUUID?.() || 'expense-' + Date.now() + '-' + Math.random().toString(36).slice(2);
@@ -111,7 +111,10 @@
     } catch (error) {
       $('form-error').textContent = error.message;
       $('form-error').hidden = false;
-      $('amount').setAttribute('aria-invalid', 'true');
+      if (['amount','category','date','note'].includes(error.field)) {
+        $(error.field).setAttribute('aria-invalid', 'true');
+        $(error.field).focus();
+      }
     }
   });
 

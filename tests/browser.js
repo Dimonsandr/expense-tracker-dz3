@@ -38,6 +38,10 @@
     check('Проверка календарных дат',model.validDate('2024-02-29')&&!model.validDate('2026-02-29')&&!model.validDate('2026-04-31'));
     get('amount').value='100';get('date').value='';get('expense-form').requestSubmit();
     check('Ошибка даты выделяет дату, а не сумму',get('date').getAttribute('aria-invalid')==='true'&&get('amount').getAttribute('aria-invalid')!=='true'&&doc().activeElement===get('date'));
+    get('date').value='2026-11-28';get('note').value='я'.repeat(121);get('expense-form').requestSubmit();
+    check('Ошибка комментария выделяет комментарий',get('note').getAttribute('aria-invalid')==='true'&&get('date').getAttribute('aria-invalid')===null&&doc().activeElement===get('note'));
+    get('note').value='Учебная запись';get('category').value='';get('expense-form').requestSubmit();
+    check('Ошибка категории выделяет категорию',get('category').getAttribute('aria-invalid')==='true'&&get('note').getAttribute('aria-invalid')===null&&doc().activeElement===get('category'));
     const baseline=saved().expenses.slice(0,3);
     win().localStorage.setItem(model.STORAGE_KEY,model.serialize(baseline));await reload();
     if(stage!=='add') {
