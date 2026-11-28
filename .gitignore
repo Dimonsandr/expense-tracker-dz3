@@ -1,0 +1,5 @@
+.qa/
+*.log
+.env
+.env.*
+node_modules/
