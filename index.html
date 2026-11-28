@@ -7,13 +7,23 @@
   <title>Учёт расходов</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="features.css">
+  <link rel="stylesheet" href="polish.css">
   <script src="model.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="site-header"><a class="brand" href="index.html" aria-label="Учёт расходов — главная"><span class="brand-symbol" aria-hidden="true">р</span>расходы<span class="brand-detail">личный учёт</span></a><span class="privacy">Хранятся только в вашем браузере</span></header>
   <main>
-    <section class="intro"><p class="eyebrow">ПОНЯТНО, КУДА УХОДЯТ ДЕНЬГИ</p><h1>Каждая трата<br>на своём месте.</h1><p class="intro-description">Добавляйте расходы и следите за общей суммой.<br> Без регистрации и лишних действий.</p></section>
+    <section class="intro">
+      <div class="intro-copy"><p class="eyebrow">ПОНЯТНО, КУДА УХОДЯТ ДЕНЬГИ</p><h1>Каждая трата<br>на своём месте.</h1><p class="intro-description">Добавляйте расходы и следите за общей суммой.<br> Без регистрации и лишних действий.</p></div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="coin-stage">
+          <span class="coin-spark spark-a">✦</span><span class="coin-spark spark-b">✧</span><span class="floating-tenge">₸</span>
+          <div class="coin-character"><span class="coin-arm arm-left"></span><span class="coin-arm arm-right"></span><span class="coin-foot foot-left"></span><span class="coin-foot foot-right"></span><div class="coin-face"><span class="coin-eye eye-left"></span><span class="coin-eye eye-right"></span><span class="coin-cheek cheek-left"></span><span class="coin-cheek cheek-right"></span><span class="coin-smile"></span></div></div>
+          <span class="coin-shadow"></span><span class="art-dash dash-a"></span><span class="art-dash dash-b"></span>
+        </div>
+      </div>
+    </section>
     <section class="overview" aria-label="Общие итоги"><div class="overview-total"><span>Всего потрачено</span><strong id="total" aria-live="polite">0,00 ₸</strong><small>За всё время</small></div><div class="overview-count"><span>Расходов в списке</span><strong id="count">0</strong><small>Каждая запись сохранена</small></div></section>
     <section class="category-section" aria-labelledby="categories-heading"><h2 id="categories-heading">По категориям</h2><dl id="category-totals" class="category-totals"></dl></section>
     <p id="storage-warning" class="warning" role="alert" hidden></p>
