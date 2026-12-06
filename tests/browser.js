@@ -89,6 +89,31 @@
       check('Бюджет: повреждённые лимиты не перезаписаны, форма заблокирована',win().localStorage.getItem(model.BUDGET_KEY)==='повреждённые лимиты'&&!get('budget-warning').hidden&&get('save-budget').disabled&&!get('add-expense').disabled);
       win().localStorage.removeItem(model.BUDGET_KEY);await reload();
     }
+    // Бюджет по категориям: отображение в блоке «По категориям» (шаг 3)
+    {
+      const keepExpenses=win().localStorage.getItem(model.STORAGE_KEY);
+      const today=model.localToday();const month=model.currentMonth();
+      const [y,m]=month.split('-').map(Number);const prev=m===1?`${y-1}-12-15`:`${y}-${String(m-1).padStart(2,'0')}-15`;
+      const e=(id,amountMinor,date,category='food')=>({id,amountMinor,category,date,note:''});
+      win().localStorage.setItem(model.STORAGE_KEY,model.serialize([e('d1',150050,today),e('d2',20000,today),e('d3',30000,today,'transport'),e('d4',100000,prev)]));
+      win().localStorage.setItem(model.BUDGET_KEY,model.serializeBudgets({food:200000}));
+      await reload();
+      const food=()=>get('budget-food');const bar=()=>food().querySelector('[role="progressbar"]');
+      check('Бюджет: подпись текущего месяца',get('budget-month').textContent.includes(model.formatMonth(month)));
+      check('Бюджет, пример 1 на экране: 1700,50 из 2000,00, близко, осталось 299,50',food().dataset.budgetState==='near'&&compact(food().querySelector('.budget-spent').textContent)==='1700,50₸из2000,00₸'&&compact(food().querySelector('.budget-note').textContent)==='Близкоклимиту·осталось299,50₸');
+      check('Бюджет: полоска доступна диктору (85 %)',bar().getAttribute('aria-valuenow')==='85'&&bar().getAttribute('aria-label').includes('Еда')&&bar().getAttribute('aria-valuetext').includes('Близко к лимиту')&&bar().querySelector('.budget-fill').style.width==='85%');
+      check('Бюджет, пример 3 на экране: трата прошлого месяца только в итоге за всё время',compact(get('category-food').textContent)==='2700,50₸'&&compact(food().querySelector('.budget-spent').textContent).startsWith('1700,50₸'));
+      check('Бюджет: без лимита — «Лимит не задан» и нет полоски',get('budget-transport').textContent==='Лимит не задан'&&!get('budget-transport').querySelector('[role="progressbar"]'));
+      win().localStorage.setItem(model.BUDGET_KEY,model.serializeBudgets({food:150000}));await reload();
+      check('Бюджет: перерасход на экране текстом и полной полоской',food().dataset.budgetState==='over'&&compact(food().querySelector('.budget-note').textContent)==='Перерасходна200,50₸'&&bar().getAttribute('aria-valuenow')==='100'&&bar().querySelector('.budget-fill').style.width==='100%');
+      get('budget-category').value='transport';get('budget-category').dispatchEvent(new Event('change'));get('budget-amount').value='1000';get('budget-form').requestSubmit();
+      check('Бюджет: сохранённый в форме лимит сразу виден в категориях',get('budget-transport').dataset.budgetState==='ok'&&compact(get('budget-transport').textContent).startsWith('300,00₸из1000,00₸')&&compact(get('budget-transport').querySelector('.budget-note').textContent)==='осталось700,00₸');
+      await reload();
+      check('Бюджет: строки бюджета пережили F5',food().dataset.budgetState==='over'&&get('budget-transport').dataset.budgetState==='ok');
+      get('budget-category').value='transport';get('budget-category').dispatchEvent(new Event('change'));get('remove-budget').click();
+      check('Бюджет: после «Убрать лимит» строка возвращается к «Лимит не задан»',get('budget-transport').textContent==='Лимит не задан');
+      win().localStorage.setItem(model.STORAGE_KEY,keepExpenses);win().localStorage.removeItem(model.BUDGET_KEY);await reload();
+    }
     get('amount').value='100';get('date').value='';get('expense-form').requestSubmit();
     check('Ошибка даты выделяет дату, а не сумму',get('date').getAttribute('aria-invalid')==='true'&&get('amount').getAttribute('aria-invalid')!=='true'&&doc().activeElement===get('date'));
     get('date').value='2026-11-28';get('note').value='я'.repeat(121);get('expense-form').requestSubmit();

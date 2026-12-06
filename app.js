@@ -29,12 +29,54 @@
     }
   }
 
+  // Строка бюджета категории: «потрачено из лимита», полоска и состояние (specs/004-category-budget.md, шаг 3)
+  const BUDGET_TEXT = {ok:'В пределах лимита', near:'Близко к лимиту', over:'Перерасход'};
+  function renderBudget(category, label, spentMinor) {
+    const box = document.createElement('dd');
+    box.className = 'category-budget';
+    box.id = 'budget-' + category;
+    const status = M.budgetStatus(spentMinor, limits[category]);
+    box.dataset.budgetState = status.state;
+    if (status.state === 'none') {
+      const none = document.createElement('span');
+      none.className = 'budget-none';
+      none.textContent = 'Лимит не задан';
+      box.append(none);
+      return box;
+    }
+    const spent = document.createElement('span');
+    spent.className = 'budget-spent';
+    spent.textContent = M.formatMoney(status.spentMinor) + ' из ' + M.formatMoney(status.limitMinor);
+    const note = document.createElement('span');
+    note.className = 'budget-note';
+    note.textContent = status.state === 'over'
+      ? 'Перерасход на ' + M.formatMoney(status.overMinor)
+      : (status.state === 'near' ? 'Близко к лимиту · ' : '') + 'осталось ' + M.formatMoney(status.remainingMinor);
+    const bar = document.createElement('div');
+    bar.className = 'budget-bar';
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', 'Бюджет «' + label + '» за месяц');
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', '100');
+    bar.setAttribute('aria-valuenow', String(Math.min(status.percent, 100)));
+    bar.setAttribute('aria-valuetext', spent.textContent + ', ' + status.percent + ' %. ' + BUDGET_TEXT[status.state] + '. ' + note.textContent.replace(/^Близко к лимиту · /, '') + '.');
+    const fill = document.createElement('span');
+    fill.className = 'budget-fill';
+    fill.style.width = Math.min(status.percent, 100) + '%';
+    bar.append(fill);
+    box.append(spent, bar, note);
+    return box;
+  }
+
   function render() {
     $('expenses').replaceChildren();
     $('total').textContent = M.formatMoney(M.sumMinor(expenses));
     $('count').textContent = String(expenses.length);
     $('empty-state').hidden = expenses.length > 0;
     const totals = M.categoryTotals(expenses);
+    const month = M.currentMonth();
+    const monthTotals = M.monthCategoryTotals(expenses, month);
+    $('budget-month').textContent = 'Бюджет на ' + M.formatMonth(month) + ': считаются только траты этого месяца.';
     $('category-totals').replaceChildren();
     for (const [category, label] of Object.entries(M.CATEGORIES)) {
       const item = document.createElement('div');
@@ -44,7 +86,7 @@
       value.id = 'category-' + category;
       value.dataset.categoryTotal = category;
       value.textContent = M.formatMoney(totals[category]);
-      item.append(name, value);
+      item.append(name, value, renderBudget(category, label, monthTotals[category]));
       $('category-totals').append(item);
     }
     for (const entry of [...expenses].reverse()) {
@@ -175,6 +217,7 @@
       const amountMinor = M.parseLimit($('budget-amount').value);
       if (!persistBudgets({...limits, [category]: amountMinor})) return;
       $('budget-amount').value = '';
+      render();
       renderBudgetForm();
       $('budget-status').textContent = 'Лимит «' + M.CATEGORIES[category] + '» ' + M.formatMoney(amountMinor) + ' в месяц сохранён в этом браузере.';
     } catch (error) {
@@ -193,6 +236,7 @@
     const nextLimits = {...limits};
     delete nextLimits[category];
     if (!persistBudgets(nextLimits)) return;
+    render();
     renderBudgetForm();
     $('budget-amount').focus();
     $('budget-status').textContent = 'Лимит «' + M.CATEGORIES[category] + '» убран.';

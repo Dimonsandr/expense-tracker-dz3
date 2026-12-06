@@ -23,3 +23,19 @@ select[aria-invalid=true] { border-color: #bd4141; }
 #save-budget { border-radius: 12px; padding: 11px 15px; background: #6b59b9; color: #fff; font-weight: 650; }
 #remove-budget { border-radius: 12px; padding: 11px 14px; background: #f3f0fb; color: #5d4f96; border: 1px solid #e3ddf5; }
 @media (max-width: 420px) { .budget-actions { grid-template-columns: 1fr; } }
+
+/* Бюджет на месяц: строка бюджета в блоке «По категориям» (шаг 3) */
+.budget-month { margin: -4px 0 12px; font-size: 12px; color: #8b8293; }
+.category-totals dd.category-budget { margin-top: 12px; font-size: 11px; font-weight: 500; color: #6f6880; display: grid; gap: 6px; }
+.budget-none { color: #a49bb2; }
+.budget-spent { color: #4c4b64; font-weight: 650; }
+.budget-bar { height: 7px; border-radius: 99px; background: #efecf5; overflow: hidden; }
+.budget-fill { display: block; height: 100%; border-radius: inherit; background: #8fb9a6; transition: width .3s ease; }
+.category-budget[data-budget-state="near"] .budget-fill { background: #e2a54f; }
+.category-budget[data-budget-state="over"] .budget-fill { background: #c94848; }
+.category-budget[data-budget-state="near"] .budget-note { color: #9a6a1f; font-weight: 650; }
+.category-budget[data-budget-state="over"] .budget-note { color: #b03a3a; font-weight: 700; }
+@media (max-width: 580px) {
+  .category-section .category-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .category-totals dd.category-budget { font-size: 10px; }
+}
