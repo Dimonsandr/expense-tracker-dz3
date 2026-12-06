@@ -40,7 +40,8 @@
     if (status.state === 'none') {
       const none = document.createElement('span');
       none.className = 'budget-none';
-      none.textContent = 'Лимит не задан';
+      // Если сохранённые лимиты не прочитались, не делаем вид, что их нет.
+      none.textContent = budgetsReadable ? 'Лимит не задан' : 'Лимиты недоступны';
       box.append(none);
       return box;
     }

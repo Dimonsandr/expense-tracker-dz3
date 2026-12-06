@@ -114,6 +114,32 @@
       check('Бюджет: после «Убрать лимит» строка возвращается к «Лимит не задан»',get('budget-transport').textContent==='Лимит не задан');
       win().localStorage.setItem(model.STORAGE_KEY,keepExpenses);win().localStorage.removeItem(model.BUDGET_KEY);await reload();
     }
+    // Бюджет по категориям: связь с добавлением и удалением расходов (шаг 4)
+    {
+      const keepExpenses=win().localStorage.getItem(model.STORAGE_KEY);
+      const today=model.localToday();const [y,m]=model.currentMonth().split('-').map(Number);
+      const prev=m===1?`${y-1}-12-15`:`${y}-${String(m-1).padStart(2,'0')}-15`;
+      const addOn=(amount,date,category='food')=>{get('amount').value=amount;get('category').value=category;get('date').value=date;get('note').value='Бюджет';get('expense-form').requestSubmit();};
+      const food=()=>get('budget-food');const spentText=()=>compact(food().querySelector('.budget-spent')?.textContent||'');
+      win().localStorage.removeItem(model.STORAGE_KEY);win().localStorage.setItem(model.BUDGET_KEY,model.serializeBudgets({food:200000}));await reload();
+      addOn('1500,50',today);addOn('200',today);
+      check('Бюджет: добавление трат сразу пересчитывает бюджет',spentText()==='1700,50₸из2000,00₸'&&food().dataset.budgetState==='near');
+      addOn('500',today);
+      check('Бюджет, пример 2 через форму: перерасход на 200,50',food().dataset.budgetState==='over'&&compact(food().querySelector('.budget-note').textContent)==='Перерасходна200,50₸');
+      addOn('1000',prev);
+      check('Бюджет, пример 3 через форму: трата прошлого месяца не меняет бюджет',spentText()==='2200,50₸из2000,00₸'&&compact(get('category-food').textContent)==='3200,50₸'&&get('count').textContent==='4');
+      const row500=[...doc().querySelectorAll('.expense-row')].find(row=>compact(row.querySelector('.expense-amount').textContent)==='500,00₸');
+      row500.querySelector('.delete-expense').click();
+      check('Бюджет, пример 4: удаление траты возвращает 1700,50 и «близко»',spentText()==='1700,50₸из2000,00₸'&&food().dataset.budgetState==='near'&&get('count').textContent==='3');
+      await reload();
+      check('Бюджет, пример 7: после F5 бюджет тот же',spentText()==='1700,50₸из2000,00₸'&&food().dataset.budgetState==='near'&&compact(food().querySelector('.budget-note').textContent)==='Близкоклимиту·осталось299,50₸');
+      win().localStorage.setItem(model.BUDGET_KEY,'повреждённые лимиты');await reload();
+      addOn('100',today);
+      check('Бюджет: при повреждённых лимитах расходы добавляются',get('count').textContent==='4'&&get('budget-food').textContent==='Лимиты недоступны');
+      doc().querySelector('.delete-expense').click();
+      check('Бюджет: при повреждённых лимитах расходы удаляются, лимиты не перезаписаны',get('count').textContent==='3'&&win().localStorage.getItem(model.BUDGET_KEY)==='повреждённые лимиты');
+      win().localStorage.setItem(model.STORAGE_KEY,keepExpenses);win().localStorage.removeItem(model.BUDGET_KEY);await reload();
+    }
     get('amount').value='100';get('date').value='';get('expense-form').requestSubmit();
     check('Ошибка даты выделяет дату, а не сумму',get('date').getAttribute('aria-invalid')==='true'&&get('amount').getAttribute('aria-invalid')!=='true'&&doc().activeElement===get('date'));
     get('date').value='2026-11-28';get('note').value='я'.repeat(121);get('expense-form').requestSubmit();
