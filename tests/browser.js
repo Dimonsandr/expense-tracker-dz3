@@ -36,6 +36,31 @@
     check('Комментарий с HTML остаётся текстом',Array.from(doc().querySelectorAll('.expense-note')).some(el=>el.textContent===html)&&!doc().querySelector('.expense-note img'));
     const model=win().ExpenseModel;
     check('Проверка календарных дат',model.validDate('2024-02-29')&&!model.validDate('2026-02-29')&&!model.validDate('2026-04-31'));
+    // Бюджет по категориям: модель (specs/004-category-budget.md, шаг 1)
+    {
+      const e=(id,amountMinor,date,category='food')=>({id,amountMinor,category,date,note:''});
+      const dec=[e('b1',150050,'2026-12-06'),e('b2',20000,'2026-12-06'),e('b3',30000,'2026-12-06','transport')];
+      const spent=list=>model.monthCategoryTotals(list,'2026-12').food;
+      const s1=model.budgetStatus(spent(dec),200000);
+      check('Бюджет, пример 1: 1700,50 из 2000,00 — близко к лимиту',s1.spentMinor===170050&&s1.state==='near'&&s1.remainingMinor===29950&&s1.percent===85&&compact(model.formatMoney(s1.remainingMinor))==='299,50₸');
+      const over=[...dec,e('b4',50000,'2026-12-06')];
+      const s2=model.budgetStatus(spent(over),200000);
+      check('Бюджет, пример 2: перерасход на 200,50',s2.state==='over'&&s2.overMinor===20050&&s2.remainingMinor===0);
+      check('Бюджет, пример 3: трата прошлого месяца не входит в бюджет',spent([...over,e('b5',100000,'2026-11-15')])===220050&&model.sumMinor([...over,e('b5',100000,'2026-11-15')])===model.sumMinor(over)+100000);
+      const s8=model.budgetStatus(200000,200000);
+      check('Бюджет, пример 8: ровно на лимите — близко, без перерасхода',s8.state==='near'&&s8.remainingMinor===0&&s8.overMinor===0);
+      check('Бюджет: до 80 % — обычное состояние, без лимита — none',model.budgetStatus(159999,200000).state==='ok'&&model.budgetStatus(160000,200000).state==='near'&&model.budgetStatus(5000,undefined).state==='none');
+      for (const value of ['', '0','-5','абв','12,345']) {
+        let field=null;try{model.parseLimit(value);}catch(error){field=error.field;}
+        check('Бюджет, пример 6: неверный лимит отклонён: '+JSON.stringify(value),field==='budget-amount');
+      }
+      check('Бюджет, пример 6: лимит 1 000,5 = 1000,50',model.parseLimit('1 000,5')===100050);
+      const limits={food:200000,transport:50000};
+      check('Бюджет: лимиты сохраняются и восстанавливаются',JSON.stringify(model.restoreBudgets(model.serializeBudgets(limits)))===JSON.stringify(limits)&&JSON.stringify(model.restoreBudgets(null))==='{}');
+      const broken=['мусор','{"version":2,"limits":{}}','{"version":1,"limits":{"cars":100}}','{"version":1,"limits":{"food":-1}}','{"version":1,"limits":{"food":10.5}}','{"version":1,"limits":[]}'];
+      check('Бюджет: повреждённые лимиты не принимаются',broken.every(text=>{try{model.restoreBudgets(text);return false;}catch{return true;}}));
+      check('Бюджет: название месяца',model.formatMonth('2026-12')==='декабрь 2026'&&/^\d{4}-\d{2}$/.test(model.currentMonth()));
+    }
     get('amount').value='100';get('date').value='';get('expense-form').requestSubmit();
     check('Ошибка даты выделяет дату, а не сумму',get('date').getAttribute('aria-invalid')==='true'&&get('amount').getAttribute('aria-invalid')!=='true'&&doc().activeElement===get('date'));
     get('date').value='2026-11-28';get('note').value='я'.repeat(121);get('expense-form').requestSubmit();

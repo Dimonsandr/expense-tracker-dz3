@@ -68,5 +68,64 @@ globalThis.ExpenseModel = (() => {
   const formatMoney = amountMinor => new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}).format(amountMinor / 100) + ' ₸';
   const formatDate = iso => iso.split('-').reverse().join('.');
 
-  return Object.freeze({STORAGE_KEY, MAX_ENTRIES, CATEGORIES, parseAmount, localToday, validDate, validateExpense, createExpense, restore, serialize, sumMinor, categoryTotals, formatMoney, formatDate});
+  // ----- Бюджет по категориям (specs/004-category-budget.md) -----
+  const BUDGET_KEY = 'expense-tracker-dz3/budgets-v1';
+  const MONTH_NAMES = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+
+  // Лимит проверяется теми же правилами, что и сумма расхода; ошибка относится к полю лимита.
+  function parseLimit(value) {
+    try {
+      return parseAmount(value);
+    } catch (error) {
+      throw inputError(error.message, 'budget-amount');
+    }
+  }
+
+  function validateLimits(limits) {
+    if (!limits || typeof limits !== 'object' || Array.isArray(limits)) throw new Error('Неверный формат лимитов.');
+    const clean = {};
+    for (const [category, amountMinor] of Object.entries(limits)) {
+      if (!Object.hasOwn(CATEGORIES, category)) throw new Error('Неизвестная категория лимита.');
+      if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > MAX_AMOUNT_MINOR) throw new Error('Неверная сумма лимита.');
+      clean[category] = amountMinor;
+    }
+    return clean;
+  }
+
+  function restoreBudgets(text) {
+    if (text === null) return {};
+    const saved = JSON.parse(text);
+    if (!saved || saved.version !== 1) throw new Error('Неизвестный формат сохранённых лимитов.');
+    return validateLimits(saved.limits);
+  }
+
+  const serializeBudgets = limits => JSON.stringify({version:1, limits:validateLimits(limits)});
+
+  // Месяц — строка YYYY-MM по местному времени браузера.
+  const currentMonth = () => localToday().slice(0, 7);
+  const formatMonth = month => {
+    const [year, mon] = month.split('-').map(Number);
+    return MONTH_NAMES[mon - 1] + ' ' + year;
+  };
+
+  function monthCategoryTotals(expenses, month) {
+    return categoryTotals(expenses.filter(entry => entry.date.slice(0, 7) === month));
+  }
+
+  // Состояние бюджета: none — лимита нет; ok — до 80 %; near — от 80 % до 100 % включительно; over — больше лимита.
+  function budgetStatus(spentMinor, limitMinor) {
+    if (!limitMinor) return {state:'none', spentMinor, limitMinor:null, percent:null, remainingMinor:null, overMinor:0};
+    const percent = Math.floor(spentMinor * 100 / limitMinor);
+    let state = 'ok';
+    if (spentMinor > limitMinor) state = 'over';
+    else if (spentMinor * 5 >= limitMinor * 4) state = 'near';
+    return {
+      state, spentMinor, limitMinor, percent,
+      remainingMinor: Math.max(0, limitMinor - spentMinor),
+      overMinor: Math.max(0, spentMinor - limitMinor),
+    };
+  }
+
+  return Object.freeze({STORAGE_KEY, MAX_ENTRIES, CATEGORIES, parseAmount, localToday, validDate, validateExpense, createExpense, restore, serialize, sumMinor, categoryTotals, formatMoney, formatDate,
+    BUDGET_KEY, parseLimit, restoreBudgets, serializeBudgets, currentMonth, formatMonth, monthCategoryTotals, budgetStatus});
 })();
