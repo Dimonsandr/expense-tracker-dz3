@@ -150,6 +150,26 @@
     if (added) {
       replayClass(document.querySelector('.coin-stage'), 'is-happy');
       $('expenses').firstElementChild?.classList.add('is-new');
+      confetti($('add-expense'));
+    }
+  }
+  const CONFETTI_COLORS = ['#3d5afe', '#7c4dff', '#ff4f8b', '#ff8a50', '#ffc233', '#1fc59a', '#2fa8ff'];
+  function confetti(origin) {
+    if (!origin || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = origin.getBoundingClientRect();
+    for (let i = 0; i < 28; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.setAttribute('aria-hidden', 'true');
+      piece.style.left = box.left + box.width / 2 + 'px';
+      piece.style.top = box.top + 'px';
+      piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      piece.style.setProperty('--dx', Math.round((Math.random() - .5) * 360) + 'px');
+      piece.style.setProperty('--dy', Math.round(-120 - Math.random() * 200) + 'px');
+      piece.style.setProperty('--rot', Math.round((Math.random() - .5) * 720) + 'deg');
+      piece.style.animationDelay = Math.round(Math.random() * 120) + 'ms';
+      document.body.append(piece);
+      piece.addEventListener('animationend', () => piece.remove(), {once: true});
     }
   }
 

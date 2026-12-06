@@ -204,6 +204,123 @@ input:focus, select:focus { border-color: var(--violet); outline: none; box-shad
 footer { position: relative; }
 footer::before { content: ''; display: block; height: 3px; width: 64px; border-radius: 3px; margin-bottom: 18px; background: linear-gradient(90deg, var(--violet), var(--rose), var(--peach)); }
 
+/* =========================================================
+   «Ещё ярче»: насыщенные цвета, больше света и праздника
+   ========================================================= */
+:root {
+  --violet: #7c4dff;
+  --indigo: #3d5afe;
+  --peach: #ff8a50;
+  --mint: #1fc59a;
+  --rose: #ff4f8b;
+  --sky: #2fa8ff;
+  --sun: #ffc233;
+}
+html { background: #fff8f1; }
+body { background: radial-gradient(#7c4dff1f 1.2px, transparent 1.6px) 0 0 / 22px 22px; }
+body::before { background: radial-gradient(circle, #c9b4ff 0, transparent 62%); opacity: .8; }
+body::after { background: radial-gradient(circle, #ffc6a8 0, transparent 62%); opacity: .8; }
+/* Третье и четвёртое пятно — мятное и розовое */
+html::before, html::after {
+  content: ''; position: fixed; z-index: -1; pointer-events: none;
+  width: 34vmax; height: 34vmax; border-radius: 50%; filter: blur(80px); opacity: .55;
+  animation: aurora 26s ease-in-out infinite alternate;
+}
+html::before { background: radial-gradient(circle, #a6f0d6 0, transparent 62%); top: 30vh; right: 18vw; animation-delay: -6s; }
+html::after { background: radial-gradient(circle, #ffb3d1 0, transparent 62%); top: 55vh; left: 30vw; animation-delay: -17s; }
+
+/* Шапка с радужной линией снизу */
+.site-header { border-bottom: 0; box-shadow: 0 1px 0 #ffffff; }
+.site-header::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(90deg, var(--indigo), var(--violet), var(--rose), var(--peach), var(--sun), var(--mint), var(--sky), var(--indigo));
+  background-size: 200% 100%;
+  animation: rainbow 8s linear infinite;
+}
+.site-header { position: sticky; }
+@keyframes rainbow { to { background-position: 200% 0; } }
+.brand-symbol { background: linear-gradient(140deg, var(--indigo), var(--violet) 55%, var(--rose)); box-shadow: 3px 3px 0 #ffd2e4, 0 8px 18px #7c4dff40; }
+
+/* Заголовок: ярче и со свечением */
+h1 { color: #1b1446; }
+.h1-accent {
+  background-image: linear-gradient(100deg, var(--indigo) 0%, var(--violet) 30%, var(--rose) 60%, var(--peach) 85%, var(--sun) 100%);
+  filter: drop-shadow(0 6px 18px #ff4f8b33);
+}
+.intro-copy > .eyebrow { background: linear-gradient(120deg, #ffffff, #f4eeff); border-color: #dccfff; color: #5b3fd6; }
+.coin-stage::before { background: linear-gradient(150deg, #e4d8ff, #ffd9ea 70%, #ffe7c9); }
+
+/* Итог: насыщенный градиент + неоновое свечение */
+.overview-total {
+  background: linear-gradient(125deg, #3d5afe 0%, #7c4dff 45%, #d84dff 80%, #ff4f8b 100%);
+  background-size: 160% 160%;
+  animation: rise .6s cubic-bezier(.2, .8, .2, 1) both, total-glow 10s ease-in-out infinite alternate;
+  box-shadow: 0 20px 46px #7c4dff4d, 0 0 0 1px #ffffff26 inset;
+}
+@keyframes total-glow { to { background-position: 100% 100%; } }
+.overview-count {
+  background: linear-gradient(140deg, #ffe08a 0%, #ffb36b 55%, #ff8a7a 100%);
+  border-color: #ffc98a;
+  color: #5a2a14;
+  box-shadow: 0 16px 34px #ff8a5040;
+}
+.overview-count strong { color: #3a1408; }
+.overview-count::after { color: #8a3a1a; }
+
+/* Категории: цветная подложка у каждой карточки */
+.category-section > h2 { font-size: 14px; color: #1b1446; }
+.category-totals > div {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 14%, white) 0%, #ffffff 60%);
+  border-color: color-mix(in srgb, var(--accent) 30%, white);
+  box-shadow: 0 1px 2px #2a1f5a0a, 0 14px 30px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.category-totals > div::before { height: 5px; opacity: 1; }
+.category-totals > div:hover { box-shadow: 0 1px 2px #2a1f5a0a, 0 22px 40px color-mix(in srgb, var(--accent) 34%, transparent); }
+.category-totals dt::before { background: color-mix(in srgb, var(--accent) 26%, white) !important; box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 30%, transparent); }
+.budget-fill { background: linear-gradient(90deg, #3ee0b0, #12b886); }
+.category-budget[data-budget-state="near"] .budget-fill { background: linear-gradient(90deg, #ffd34d, #ff9a1f); }
+.category-budget[data-budget-state="over"] .budget-fill { background: repeating-linear-gradient(-45deg, #ff3d5a 0 8px, #d61f45 8px 16px); background-size: 22px 22px; }
+.category-budget[data-budget-state="over"] .budget-bar { box-shadow: 0 0 0 2px #ff3d5a33, 0 0 14px #ff3d5a55; }
+
+/* Панели: светящаяся градиентная рамка */
+.entry-panel, .ledger-panel {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#ffffffee, #ffffffee) padding-box,
+    linear-gradient(140deg, #c7b3ff, #ffc2d9 45%, #ffd9b0 75%, #b8ecdc) border-box;
+  box-shadow: 0 18px 44px #7c4dff1f;
+}
+.step { background: linear-gradient(140deg, var(--violet), var(--rose)); color: #fff; box-shadow: 0 6px 14px #7c4dff40; }
+#add-expense { background: linear-gradient(120deg, var(--indigo), var(--violet) 55%, var(--rose)); box-shadow: 0 4px 0 #2f2ab0, 0 14px 28px #7c4dff55; }
+#add-expense:hover:not(:disabled) { background: linear-gradient(120deg, #5470ff, #9366ff 55%, #ff6a9e); box-shadow: 0 6px 0 #2f2ab0, 0 18px 34px #7c4dff66; }
+#save-budget { background: linear-gradient(120deg, #ff7a3d, #ff4f8b); box-shadow: 0 3px 0 #c22d5f; }
+#save-budget:hover:not(:disabled) { box-shadow: 0 5px 0 #c22d5f; }
+#save-budget:active:not(:disabled) { box-shadow: 0 1px 0 #c22d5f; }
+.local-label { background: linear-gradient(140deg, #c8f7e3, #a6f0d6); color: #0b6b4f; }
+
+/* Журнал: цветные иконки категорий */
+.category-icon.category-food { background: linear-gradient(140deg, #ece3ff, #d8c6ff); }
+.category-icon.category-transport { background: linear-gradient(140deg, #ffe6d6, #ffc9a8); }
+.category-icon.category-home { background: linear-gradient(140deg, #d6f8ea, #a9eed3); }
+.category-icon.category-health { background: linear-gradient(140deg, #ffe0ec, #ffbdd6); }
+.category-icon.category-other { background: linear-gradient(140deg, #dcefff, #b5dcff); }
+.expense-row:hover { background: linear-gradient(90deg, #f3edff, #fff1f6); }
+.expense-row.is-new { background: linear-gradient(90deg, #e7ddff, #ffe3ee); }
+
+/* Конфетти при добавлении расхода (элементы создаёт app.js) */
+.confetti-piece {
+  position: fixed; z-index: 60; pointer-events: none;
+  width: 9px; height: 14px; border-radius: 2px;
+  animation: confetti-fall 1.2s cubic-bezier(.2, .6, .4, 1) forwards;
+}
+@keyframes confetti-fall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .confetti-piece { display: none; } }
+
+footer::before { width: 120px; height: 4px; background: linear-gradient(90deg, var(--indigo), var(--violet), var(--rose), var(--peach), var(--sun)); }
+
 @media (max-width: 580px) {
   .category-totals dt::before { width: 22px; height: 22px; font-size: 12px; border-radius: 7px; }
   .category-totals dd { font-size: 15px; }
