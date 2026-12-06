@@ -118,5 +118,86 @@
     }
   });
 
+  // ----- Бюджет по категориям: форма лимита (specs/004-category-budget.md, шаг 2) -----
+  let limits = {};
+  let budgetsReadable = true;
+  try {
+    limits = M.restoreBudgets(localStorage.getItem(M.BUDGET_KEY));
+  } catch {
+    budgetsReadable = false;
+    $('budget-warning').hidden = false;
+    $('budget-warning').textContent = 'Не удалось прочитать сохранённые лимиты бюджета. Они не перезаписаны. Расходы при этом работают как обычно.';
+    $('save-budget').disabled = true;
+  }
+
+  function persistBudgets(nextLimits) {
+    if (!budgetsReadable) return false;
+    try {
+      localStorage.setItem(M.BUDGET_KEY, M.serializeBudgets(nextLimits));
+      limits = nextLimits;
+      $('budget-warning').hidden = true;
+      return true;
+    } catch {
+      $('budget-warning').hidden = false;
+      $('budget-warning').textContent = 'Лимит не сохранён: браузер не разрешил запись или хранилище заполнено. Прежние лимиты не изменены.';
+      $('budget-status').textContent = '';
+      return false;
+    }
+  }
+
+  function renderBudgetForm() {
+    const limit = limits[$('budget-category').value];
+    $('budget-current').textContent = limit ? 'Сейчас: ' + M.formatMoney(limit) + ' в месяц' : 'Лимит не задан';
+    $('remove-budget').disabled = !budgetsReadable || !limit;
+  }
+
+  function clearBudgetErrors() {
+    $('budget-error').hidden = true;
+    for (const id of ['budget-category', 'budget-amount']) $(id).removeAttribute('aria-invalid');
+  }
+
+  $('budget-category').addEventListener('change', () => {
+    clearBudgetErrors();
+    $('budget-status').textContent = '';
+    renderBudgetForm();
+  });
+
+  $('budget-form').addEventListener('submit', event => {
+    event.preventDefault();
+    clearBudgetErrors();
+    const category = $('budget-category').value;
+    try {
+      if (!Object.hasOwn(M.CATEGORIES, category)) {
+        const error = new Error('Выберите категорию из списка.');
+        error.field = 'budget-category';
+        throw error;
+      }
+      const amountMinor = M.parseLimit($('budget-amount').value);
+      if (!persistBudgets({...limits, [category]: amountMinor})) return;
+      $('budget-amount').value = '';
+      renderBudgetForm();
+      $('budget-status').textContent = 'Лимит «' + M.CATEGORIES[category] + '» ' + M.formatMoney(amountMinor) + ' в месяц сохранён в этом браузере.';
+    } catch (error) {
+      $('budget-error').textContent = error.message;
+      $('budget-error').hidden = false;
+      const field = ['budget-category', 'budget-amount'].includes(error.field) ? error.field : 'budget-amount';
+      $(field).setAttribute('aria-invalid', 'true');
+      $(field).focus();
+    }
+  });
+
+  $('remove-budget').addEventListener('click', () => {
+    clearBudgetErrors();
+    const category = $('budget-category').value;
+    if (!Object.hasOwn(limits, category)) return;
+    const nextLimits = {...limits};
+    delete nextLimits[category];
+    if (!persistBudgets(nextLimits)) return;
+    renderBudgetForm();
+    $('budget-amount').focus();
+    $('budget-status').textContent = 'Лимит «' + M.CATEGORIES[category] + '» убран.';
+  });
+
   render();
+  renderBudgetForm();
 })();

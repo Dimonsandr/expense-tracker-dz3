@@ -18,7 +18,7 @@
   }
   function saved() {return JSON.parse(win().localStorage.getItem(win().ExpenseModel.STORAGE_KEY));}
   try {
-    win().localStorage.removeItem(win().ExpenseModel.STORAGE_KEY);await reload();
+    win().localStorage.removeItem(win().ExpenseModel.STORAGE_KEY);win().localStorage.removeItem(win().ExpenseModel.BUDGET_KEY);await reload();
     check('Пустое состояние',get('count').textContent==='0'&&!get('empty-state').hidden&&compact(get('total').textContent)==='0,00₸');
     add('1500,50');add('500.00','transport');add('200','food');
     check('Добавление трёх расходов и итог 2200,50',get('count').textContent==='3'&&compact(get('total').textContent)==='2200,50₸');
@@ -60,6 +60,34 @@
       const broken=['мусор','{"version":2,"limits":{}}','{"version":1,"limits":{"cars":100}}','{"version":1,"limits":{"food":-1}}','{"version":1,"limits":{"food":10.5}}','{"version":1,"limits":[]}'];
       check('Бюджет: повреждённые лимиты не принимаются',broken.every(text=>{try{model.restoreBudgets(text);return false;}catch{return true;}}));
       check('Бюджет: название месяца',model.formatMonth('2026-12')==='декабрь 2026'&&/^\d{4}-\d{2}$/.test(model.currentMonth()));
+    }
+    // Бюджет по категориям: форма лимита (шаг 2)
+    {
+      const savedLimits=()=>JSON.parse(win().localStorage.getItem(model.BUDGET_KEY)||'null');
+      const setLimit=(category,amount)=>{get('budget-category').value=category;get('budget-category').dispatchEvent(new Event('change'));get('budget-amount').value=amount;get('budget-form').requestSubmit();};
+      check('Бюджет: без лимита — «Лимит не задан», убрать нельзя',get('budget-current').textContent==='Лимит не задан'&&get('remove-budget').disabled);
+      setLimit('food','2000');
+      check('Бюджет: лимит Еда 2000 сохранён в тиынах',savedLimits()?.limits?.food===200000&&compact(get('budget-current').textContent)==='Сейчас:2000,00₸вмесяц'&&get('budget-status').textContent.includes('сохранён')&&!get('remove-budget').disabled);
+      for (const value of ['', '0','-5','абв','12,345']) {
+        setLimit('food',value);
+        check('Бюджет: форма отклоняет лимит '+JSON.stringify(value),savedLimits().limits.food===200000&&!get('budget-error').hidden&&get('budget-amount').getAttribute('aria-invalid')==='true'&&doc().activeElement===get('budget-amount'));
+      }
+      setLimit('transport','1 000,5');
+      check('Бюджет: ошибка очищается, лимит 1 000,5 = 1000,50',get('budget-error').hidden&&get('budget-amount').getAttribute('aria-invalid')===null&&savedLimits().limits.transport===100050);
+      await reload();
+      get('budget-category').value='food';get('budget-category').dispatchEvent(new Event('change'));
+      check('Бюджет: лимиты пережили F5',compact(get('budget-current').textContent)==='Сейчас:2000,00₸вмесяц'&&savedLimits().limits.transport===100050);
+      get('budget-category').value='transport';get('budget-category').dispatchEvent(new Event('change'));
+      get('remove-budget').click();
+      check('Бюджет: «Убрать лимит» удаляет только выбранный',get('budget-current').textContent==='Лимит не задан'&&!('transport' in savedLimits().limits)&&savedLimits().limits.food===200000&&doc().activeElement===get('budget-amount'));
+      const proto=win().Storage.prototype;const orig=Object.getOwnPropertyDescriptor(proto,'setItem');
+      Object.defineProperty(proto,'setItem',{...orig,value(){throw new Error('Имитация запрета хранения');}});
+      setLimit('home','300');
+      check('Бюджет: сбой записи лимита — предупреждение без ложного успеха',!('home' in savedLimits().limits)&&!get('budget-warning').hidden&&get('budget-status').textContent===''&&get('budget-current').textContent==='Лимит не задан');
+      Object.defineProperty(proto,'setItem',orig);
+      win().localStorage.setItem(model.BUDGET_KEY,'повреждённые лимиты');await reload();
+      check('Бюджет: повреждённые лимиты не перезаписаны, форма заблокирована',win().localStorage.getItem(model.BUDGET_KEY)==='повреждённые лимиты'&&!get('budget-warning').hidden&&get('save-budget').disabled&&!get('add-expense').disabled);
+      win().localStorage.removeItem(model.BUDGET_KEY);await reload();
     }
     get('amount').value='100';get('date').value='';get('expense-form').requestSubmit();
     check('Ошибка даты выделяет дату, а не сумму',get('date').getAttribute('aria-invalid')==='true'&&get('amount').getAttribute('aria-invalid')!=='true'&&doc().activeElement===get('date'));

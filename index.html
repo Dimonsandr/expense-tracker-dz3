@@ -37,6 +37,16 @@
           <p id="form-error" class="form-error" role="alert" hidden></p><button id="add-expense" type="submit">Добавить расход <span aria-hidden="true">+</span></button>
           <p class="save-hint">Записи останутся после обновления страницы.</p>
         </form>
+        <section class="budget-block" aria-labelledby="budget-heading"><div class="section-heading"><span class="step" aria-hidden="true">₸</span><h2 id="budget-heading">Бюджет на месяц</h2></div><p class="section-description">Лимит для категории на каждый месяц. Считаются только траты текущего месяца.</p>
+          <p id="budget-warning" class="warning" role="alert" hidden></p>
+          <form id="budget-form" novalidate>
+            <label for="budget-category">Категория лимита</label><select id="budget-category" name="budget-category"><option value="food">Еда</option><option value="transport">Транспорт</option><option value="home">Дом</option><option value="health">Здоровье</option><option value="other">Другое</option></select>
+            <label for="budget-amount">Лимит в месяц, ₸</label><input id="budget-amount" name="budget-amount" type="text" inputmode="decimal" placeholder="Например, 50 000" autocomplete="off" maxlength="30" aria-describedby="budget-current budget-error"><small id="budget-current" class="budget-current">Лимит не задан</small>
+            <p id="budget-error" class="form-error" role="alert" hidden></p>
+            <div class="budget-actions"><button id="save-budget" type="submit">Сохранить лимит</button><button id="remove-budget" type="button">Убрать лимит</button></div>
+            <p id="budget-status" class="status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
       </section>
       <section class="ledger-panel" aria-labelledby="ledger-heading"><div class="ledger-heading"><div><p class="eyebrow">ВАШ ЖУРНАЛ</p><h2 id="ledger-heading">Все расходы</h2></div><span class="local-label">Локально</span></div><div id="empty-state" class="empty-state"><span class="empty-symbol" aria-hidden="true">+</span><h3>Пока ни одной траты</h3><p>Добавьте первый расход.<br>Он появится здесь, а сумма обновится сразу.</p></div><ul id="expenses" class="expense-list" aria-label="Список расходов"></ul><p id="status" class="status" role="status" aria-live="polite"></p></section>
     </div>

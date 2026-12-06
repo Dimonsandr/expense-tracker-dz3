@@ -13,3 +13,13 @@
   .expense-row { grid-template-columns: 32px minmax(0,1fr) auto 28px; gap: 8px; }
   .delete-expense { min-width: 28px; }
 }
+
+/* Бюджет на месяц: форма лимита (specs/004-category-budget.md) */
+.budget-block { margin-top: 30px; padding-top: 26px; border-top: 1px solid #efedf4; }
+.budget-block .warning { margin: 14px 0 0; }
+.budget-current { display: block; margin-top: 8px; font-size: 11px; color: #8f879f; }
+select[aria-invalid=true] { border-color: #bd4141; }
+.budget-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 18px; }
+#save-budget { border-radius: 12px; padding: 11px 15px; background: #6b59b9; color: #fff; font-weight: 650; }
+#remove-budget { border-radius: 12px; padding: 11px 14px; background: #f3f0fb; color: #5d4f96; border: 1px solid #e3ddf5; }
+@media (max-width: 420px) { .budget-actions { grid-template-columns: 1fr; } }
