@@ -127,12 +127,29 @@
         const index = [...document.querySelectorAll('.delete-expense')].indexOf(remove);
         if (!persist(expenses.filter(item => item.id !== entry.id))) return;
         render();
+        celebrateChange();
         const buttons = [...document.querySelectorAll('.delete-expense')];
         (buttons[Math.min(Math.max(0,index), buttons.length - 1)] || $('amount')).focus();
         $('status').textContent = 'Расход удалён. Новый список сохранён в этом браузере.';
       });
       li.append(remove);
       $('expenses').append(li);
+    }
+  }
+
+  // Небольшие анимации-отклики (только внешний вид; при «уменьшить движение» их гасит CSS).
+  function replayClass(element, className) {
+    if (!element) return;
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+  }
+  function celebrateChange({added = false} = {}) {
+    replayClass($('total'), 'is-bumped');
+    replayClass($('count'), 'is-bumped');
+    if (added) {
+      replayClass(document.querySelector('.coin-stage'), 'is-happy');
+      $('expenses').firstElementChild?.classList.add('is-new');
     }
   }
 
@@ -147,6 +164,7 @@
       const entry = M.createExpense({amount:$('amount').value, category:$('category').value, date:$('date').value, note:$('note').value}, id);
       if (!persist([...expenses, entry])) return;
       render();
+      celebrateChange({added: true});
       $('amount').value = '';
       $('note').value = '';
       $('amount').focus();
