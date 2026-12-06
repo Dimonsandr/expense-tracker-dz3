@@ -183,6 +183,21 @@
     check('Повреждённые данные не перезаписаны',win().localStorage.getItem(model.STORAGE_KEY)==='повреждённые данные'&&get('add-expense').disabled&&!get('storage-warning').hidden);
     win().localStorage.setItem(model.STORAGE_KEY,model.serialize(baseline));await reload();
     check('Ширина 390 без горизонтальной прокрутки',doc().documentElement.scrollWidth<=win().innerWidth);
+    // Находка 1 из specs/005-proverka.md: на 600–820 пикселях монетка давала прокрутку, а проверялась только ширина 390.
+    {
+      const wide=[];
+      for (const width of [320,600,700,820,1024,1280]) {
+        const probe=document.createElement('iframe');
+        probe.style.cssText=`position:absolute;left:-10000px;top:0;width:${width}px;height:700px;border:0`;
+        probe.src='../index.html';
+        const loaded=new Promise(resolve=>probe.addEventListener('load',resolve,{once:true}));
+        document.body.append(probe);await loaded;
+        const root=probe.contentDocument.documentElement;
+        if(root.scrollWidth>root.clientWidth)wide.push(width+': +'+(root.scrollWidth-root.clientWidth)+'px');
+        probe.remove();
+      }
+      check('Нет горизонтальной прокрутки на 320, 600, 700, 820, 1024 и 1280'+(wide.length?' ('+wide.join(', ')+')':''),wide.length===0);
+    }
     check('Подписи всех полей',Array.from(doc().querySelectorAll('input,select')).every(el=>doc().querySelector('label[for="'+el.id+'"]')));
     output.className='pass';document.title='QA PASSED';output.textContent=JSON.stringify({stage,pass:true,checks:results.length,results},null,2);
   } catch(error) {

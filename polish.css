@@ -114,7 +114,9 @@ footer { border-color: #e8e2ec; color: #9c90a3; margin-top: 33px; }
 
 @media(max-width:820px) {
   .intro { grid-template-columns: minmax(0,1fr) 225px; gap: 0; }
-  .hero-art { scale: .83; transform-origin: right center; }
+  /* Сцена 280 px не помещалась в колонку 225 px и давала горизонтальную прокрутку (specs/005-proverka.md, находка 1). */
+  .hero-art { scale: 1; min-width: 0; display: flex; justify-content: center; align-items: center; }
+  .coin-stage { transform: scale(.76); transform-origin: center center; }
   .workspace { grid-template-columns: 1fr; }
   .entry-panel, .ledger-panel { padding: 26px; }
 }
