@@ -185,18 +185,28 @@
     check('Ширина 390 без горизонтальной прокрутки',doc().documentElement.scrollWidth<=win().innerWidth);
     // Находка 1 из specs/005-proverka.md: на 600–820 пикселях монетка давала прокрутку, а проверялась только ширина 390.
     {
-      const wide=[];
-      for (const width of [320,600,700,820,1024,1280]) {
+      // Находка 1 из specs/007-proverka.md: ширины ДЗ 5 (375, 768) и размер нажимаемых элементов.
+      const wide=[],small=[];
+      for (const width of [320,375,600,700,768,820,1024,1280]) {
         const probe=document.createElement('iframe');
         probe.style.cssText=`position:absolute;left:-10000px;top:0;width:${width}px;height:700px;border:0`;
         probe.src='../index.html';
         const loaded=new Promise(resolve=>probe.addEventListener('load',resolve,{once:true}));
         document.body.append(probe);await loaded;
-        const root=probe.contentDocument.documentElement;
+        const pdoc=probe.contentDocument;
+        // Tailwind собирает стили после загрузки: ждём его <style>, если строка подключена и сеть есть.
+        if(pdoc.querySelector('script[src*="tailwindcss"]'))for(let i=0;i<40&&!Array.from(pdoc.querySelectorAll('style')).some(s=>s.textContent.includes('tailwindcss'));i++)await new Promise(r=>setTimeout(r,100));
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const root=pdoc.documentElement;
         if(root.scrollWidth>root.clientWidth)wide.push(width+': +'+(root.scrollWidth-root.clientWidth)+'px');
+        for(const el of pdoc.querySelectorAll('button,input,select')){
+          const r=el.getBoundingClientRect();if(!r.width)continue;
+          if(r.height<44||(el.classList.contains('delete-expense')&&r.width<44))small.push(width+': '+(el.id||el.className)+' '+Math.round(r.width)+'×'+Math.round(r.height));
+        }
         probe.remove();
       }
-      check('Нет горизонтальной прокрутки на 320, 600, 700, 820, 1024 и 1280'+(wide.length?' ('+wide.join(', ')+')':''),wide.length===0);
+      check('Нет горизонтальной прокрутки на 320, 375, 600, 700, 768, 820, 1024 и 1280'+(wide.length?' ('+wide.join(', ')+')':''),wide.length===0);
+      check('Кнопки и поля не меньше 44 px, × 44×44 на всех ширинах'+(small.length?' ('+[...new Set(small)].slice(0,4).join(', ')+')':''),small.length===0&&doc().querySelector('.delete-expense'));
     }
     check('Подписи всех полей',Array.from(doc().querySelectorAll('input,select')).every(el=>doc().querySelector('label[for="'+el.id+'"]')));
     output.className='pass';document.title='QA PASSED';output.textContent=JSON.stringify({stage,pass:true,checks:results.length,results},null,2);
