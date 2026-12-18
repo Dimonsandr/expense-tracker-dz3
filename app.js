@@ -196,10 +196,35 @@
     for (const field of EXPENSE_FIELDS) clearFieldError(field);
   }
 
+  // Проверяет все поля формы сразу и возвращает список ошибок: [поле, текст].
+  function expenseFormErrors() {
+    const errors = [];
+    const amountMessage = M.amountError($('amount').value);
+    if (amountMessage !== '') {
+      errors.push(['amount', amountMessage]);
+    }
+    if (!Object.hasOwn(M.CATEGORIES, $('category').value)) {
+      errors.push(['category', 'Выберите категорию из списка.']);
+    }
+    if (!M.validDate($('date').value)) {
+      errors.push(['date', 'Укажите существующую дату от 1970 до 2100 года.']);
+    }
+    if ($('note').value.trim().length > 120) {
+      errors.push(['note', 'Комментарий должен быть не длиннее 120 символов.']);
+    }
+    return errors;
+  }
+
   $('date').value = M.localToday();
   $('expense-form').addEventListener('submit', event => {
     event.preventDefault();
     clearExpenseErrors();
+    const errors = expenseFormErrors();
+    if (errors.length > 0) {
+      for (const [field, message] of errors) showFieldError(field, message);
+      $(errors[0][0]).focus();
+      return;
+    }
     try {
       if (expenses.length >= M.MAX_ENTRIES) throw new Error('Достигнут предел: 5 000 записей.');
       const id = globalThis.crypto?.randomUUID?.() || 'expense-' + Date.now() + '-' + Math.random().toString(36).slice(2);

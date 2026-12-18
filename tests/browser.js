@@ -29,6 +29,14 @@
     for (const value of ['', '0','-20','текст','12,345','1e3','1000000000']) {
       add(value);check('Неверная сумма отклонена: '+JSON.stringify(value),get('count').textContent==='3'&&!get('amount-error').hidden&&get('form-error').hidden);
     }
+    // specs/008-proverka-vvoda.md, шаг 2: точный текст ошибки под полем «Сумма».
+    {
+      const texts={'':'Введите сумму.','   ':'Введите сумму.','abc':'Сумма должна быть числом, например 1 500,50.','1e3':'Сумма должна быть числом, например 1 500,50.','-500':'Сумма должна быть больше 0.','0':'Сумма должна быть больше 0.','12,345':'Не больше двух знаков после запятой, например 5,50.','99999999999':'Сумма не больше 999 999 999,99 ₸.'};
+      const wrong=Object.entries(texts).filter(([value,text])=>{add(value);return get('amount-error').textContent!==text||get('amount').value!==value||doc().activeElement!==get('amount');}).map(([value])=>JSON.stringify(value));
+      check('Точные тексты ошибок суммы под полем, введённое не стёрто'+(wrong.length?' ('+wrong.join(', ')+')':''),wrong.length===0&&get('count').textContent==='3');
+      get('note').value='я'.repeat(121);add('abc','food','я'.repeat(121));
+      check('Две ошибки сразу: под суммой и под комментарием, курсор в сумме',!get('amount-error').hidden&&!get('note-error').hidden&&doc().activeElement===get('amount'));
+    }
     add('0,10');add('0.20');
     check('Точное сложение десятичных сумм',compact(get('total').textContent)==='2200,80₸');
     const html='<img src=x onerror=alert(1)>';

@@ -11,17 +11,35 @@ globalThis.ExpenseModel = (() => {
     return error;
   }
 
+  // Приводит сумму к виду «1500.50»: убирает пробелы по краям и между разрядами, запятую меняет на точку.
+  function normalizeAmount(value) {
+    return String(value).trim().replace(/[ \u00a0\u202f]/g, '').replace(',', '.');
+  }
+
+  // Проверяет сумму по правилам specs/008-proverka-vvoda.md: возвращает текст ошибки или пустую строку.
+  function amountError(value) {
+    const text = normalizeAmount(value);
+    const number = Number(text);
+    if (text === '') {
+      return 'Введите сумму.';
+    } else if (!/^-?\d+(\.\d+)?$/.test(text) || Number.isNaN(number)) {
+      return 'Сумма должна быть числом, например 1 500,50.';
+    } else if (number <= 0) {
+      return 'Сумма должна быть больше 0.';
+    } else if (text.includes('.') && text.split('.')[1].length > 2) {
+      return 'Не больше двух знаков после запятой, например 5,50.';
+    } else if (number > MAX_AMOUNT_MINOR / 100) {
+      return 'Сумма не больше 999 999 999,99 ₸.';
+    }
+    return '';
+  }
+
+  // Переводит проверенную сумму в целое число тиынов; неверную отклоняет ошибкой поля «Сумма».
   function parseAmount(value) {
-    const text = String(value).trim().replace(/[ \u00a0\u202f]/g, '');
-    if (!/^(?:0|[1-9]\d{0,8})(?:[.,]\d{1,2})?$/.test(text)) {
-      throw inputError('Введите положительную сумму с точкой или запятой и не более чем двумя знаками после неё.', 'amount');
-    }
-    const [whole, fraction = ''] = text.replace(',', '.').split('.');
-    const amountMinor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-    if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > MAX_AMOUNT_MINOR) {
-      throw inputError('Сумма должна быть от 0,01 до 999 999 999,99 ₸.', 'amount');
-    }
-    return amountMinor;
+    const message = amountError(value);
+    if (message !== '') throw inputError(message, 'amount');
+    const [whole, fraction = ''] = normalizeAmount(value).split('.');
+    return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
   }
 
   function localToday() {
@@ -126,6 +144,6 @@ globalThis.ExpenseModel = (() => {
     };
   }
 
-  return Object.freeze({STORAGE_KEY, MAX_ENTRIES, CATEGORIES, parseAmount, localToday, validDate, validateExpense, createExpense, restore, serialize, sumMinor, categoryTotals, formatMoney, formatDate,
+  return Object.freeze({STORAGE_KEY, MAX_ENTRIES, CATEGORIES, amountError, parseAmount, localToday, validDate, validateExpense, createExpense, restore, serialize, sumMinor, categoryTotals, formatMoney, formatDate,
     BUDGET_KEY, parseLimit, restoreBudgets, serializeBudgets, currentMonth, formatMonth, monthCategoryTotals, budgetStatus});
 })();
