@@ -204,7 +204,12 @@
     } else if (field === 'category') {
       return Object.hasOwn(M.CATEGORIES, value) ? '' : 'Выберите категорию из списка.';
     } else if (field === 'date') {
-      return M.validDate(value) ? '' : 'Укажите существующую дату от 1970 до 2100 года.';
+      if (!M.validDate(value)) {
+        return 'Укажите существующую дату от 1970 до 2100 года.';
+      } else if (value > M.localToday()) {
+        return 'Дата не может быть позже сегодняшнего дня.';
+      }
+      return '';
     } else if (field === 'note') {
       const noteLength = value.trim().length;
       return noteLength > 120 ? 'Комментарий не длиннее 120 символов, сейчас ' + noteLength + '.' : '';

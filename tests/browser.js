@@ -47,6 +47,15 @@
       check('Исправленная сумма убирает свою ошибку сразу, ошибка комментария остаётся',stillWrong&&get('amount-error').hidden&&get('amount').getAttribute('aria-invalid')===null&&!get('note-error').hidden);
       get('note').value='Учебная запись';get('note').dispatchEvent(new Event('input',{bubbles:true}));
       check('Исправленный комментарий убирает свою ошибку',get('note-error').hidden&&get('count').textContent==='3');
+      // Шаг 5: правило сверх восьми вводов — дата не позже сегодняшнего дня.
+      {
+        const d=new Date();d.setDate(d.getDate()+3);
+        const future=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        get('amount').value='100';get('category').value='food';get('date').value=future;get('note').value='Будущее';get('expense-form').requestSubmit();
+        check('Дата в будущем отклонена текстом под датой',get('date-error').textContent==='Дата не может быть позже сегодняшнего дня.'&&get('count').textContent==='3'&&doc().activeElement===get('date')&&get('date').value===future);
+        get('date').value=win().ExpenseModel.localToday();get('date').dispatchEvent(new Event('change',{bubbles:true}));
+        check('Сегодняшняя дата убирает ошибку даты',get('date-error').hidden);
+      }
     }
     add('0,10');add('0.20');
     check('Точное сложение десятичных сумм',compact(get('total').textContent)==='2200,80₸');
