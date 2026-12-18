@@ -196,24 +196,40 @@
     for (const field of EXPENSE_FIELDS) clearFieldError(field);
   }
 
+  // Проверяет одно поле формы своим правилом: возвращает текст ошибки или пустую строку.
+  function fieldError(field) {
+    const value = $(field).value;
+    if (field === 'amount') {
+      return M.amountError(value);
+    } else if (field === 'category') {
+      return Object.hasOwn(M.CATEGORIES, value) ? '' : 'Выберите категорию из списка.';
+    } else if (field === 'date') {
+      return M.validDate(value) ? '' : 'Укажите существующую дату от 1970 до 2100 года.';
+    } else if (field === 'note') {
+      const noteLength = value.trim().length;
+      return noteLength > 120 ? 'Комментарий не длиннее 120 символов, сейчас ' + noteLength + '.' : '';
+    }
+    return '';
+  }
+
   // Проверяет все поля формы сразу и возвращает список ошибок: [поле, текст].
   function expenseFormErrors() {
     const errors = [];
-    const amountMessage = M.amountError($('amount').value);
-    if (amountMessage !== '') {
-      errors.push(['amount', amountMessage]);
-    }
-    if (!Object.hasOwn(M.CATEGORIES, $('category').value)) {
-      errors.push(['category', 'Выберите категорию из списка.']);
-    }
-    if (!M.validDate($('date').value)) {
-      errors.push(['date', 'Укажите существующую дату от 1970 до 2100 года.']);
-    }
-    const noteLength = $('note').value.trim().length;
-    if (noteLength > 120) {
-      errors.push(['note', 'Комментарий не длиннее 120 символов, сейчас ' + noteLength + '.']);
+    for (const field of EXPENSE_FIELDS) {
+      const message = fieldError(field);
+      if (message !== '') errors.push([field, message]);
     }
     return errors;
+  }
+
+  // Исправил поле — ошибка под ним пропадает сразу, без повторного нажатия «Добавить расход».
+  function recheckFieldOnEdit(field) {
+    if ($(field + '-error').hidden) return;
+    if (fieldError(field) === '') clearFieldError(field);
+  }
+  for (const field of EXPENSE_FIELDS) {
+    $(field).addEventListener('input', () => recheckFieldOnEdit(field));
+    $(field).addEventListener('change', () => recheckFieldOnEdit(field));
   }
 
   $('date').value = M.localToday();

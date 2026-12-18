@@ -39,6 +39,14 @@
       // Шаг 3: maxlength убран — 300 букв не обрезаются молча, а дают ошибку с числом символов.
       add('100','food','а'.repeat(300));
       check('Комментарий 300 букв: ошибка «сейчас 300», запись не добавлена, текст не обрезан',get('note-error').textContent==='Комментарий не длиннее 120 символов, сейчас 300.'&&get('note').value.length===300&&!get('note').hasAttribute('maxlength')&&get('count').textContent==='3'&&doc().activeElement===get('note'));
+      // Шаг 4: исправил поле — ошибка под ним пропадает сразу; пока поле неверное — остаётся.
+      add('abc','food','а'.repeat(300));
+      get('amount').value='ab';get('amount').dispatchEvent(new Event('input',{bubbles:true}));
+      const stillWrong=!get('amount-error').hidden;
+      get('amount').value='1500';get('amount').dispatchEvent(new Event('input',{bubbles:true}));
+      check('Исправленная сумма убирает свою ошибку сразу, ошибка комментария остаётся',stillWrong&&get('amount-error').hidden&&get('amount').getAttribute('aria-invalid')===null&&!get('note-error').hidden);
+      get('note').value='Учебная запись';get('note').dispatchEvent(new Event('input',{bubbles:true}));
+      check('Исправленный комментарий убирает свою ошибку',get('note-error').hidden&&get('count').textContent==='3');
     }
     add('0,10');add('0.20');
     check('Точное сложение десятичных сумм',compact(get('total').textContent)==='2200,80₸');
