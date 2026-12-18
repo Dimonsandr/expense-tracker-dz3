@@ -4,6 +4,8 @@ globalThis.ExpenseModel = (() => {
   const STORAGE_KEY = 'expense-tracker-dz3/v1';
   const MAX_AMOUNT_MINOR = 99999999999;
   const MAX_ENTRIES = 5000;
+  // Наибольшая сумма, которую можно ввести в форму: 999 999 999 ₸ в целых тенге.
+  const MAX_INPUT_TENGE = 999999999;
   const CATEGORIES = Object.freeze({food:'Еда', transport:'Транспорт', home:'Дом', health:'Здоровье', other:'Другое'});
   // Создаёт ошибку ввода с именем поля, под которым её показать.
   function inputError(message, field) {
@@ -17,30 +19,29 @@ globalThis.ExpenseModel = (() => {
     return String(value).trim().replace(/[ \u00a0\u202f]/g, '').replace(',', '.');
   }
 
-  // Проверяет сумму по правилам specs/008-proverka-vvoda.md: возвращает текст ошибки или пустую строку.
+  // Проверяет сумму по правилам specs/008-proverka-vvoda.md (только целые тенге): возвращает текст ошибки или пустую строку.
   function amountError(value) {
     const text = normalizeAmount(value);
     const number = Number(text);
     if (text === '') {
       return 'Введите сумму.';
     } else if (!/^-?\d+(\.\d+)?$/.test(text) || Number.isNaN(number)) {
-      return 'Сумма должна быть числом, например 1 500,50.';
+      return 'Сумма должна быть числом, например 1 500.';
     } else if (number <= 0) {
       return 'Сумма должна быть больше 0.';
-    } else if (text.includes('.') && text.split('.')[1].length > 2) {
-      return 'Не больше двух знаков после запятой, например 5,50.';
-    } else if (number > MAX_AMOUNT_MINOR / 100) {
-      return 'Сумма не больше 999 999 999,99 ₸.';
+    } else if (text.includes('.')) {
+      return 'Введите сумму в целых тенге, например 5 000.';
+    } else if (number > MAX_INPUT_TENGE) {
+      return 'Сумма не больше 999 999 999 ₸.';
     }
     return '';
   }
 
-  // Переводит проверенную сумму в целое число тиынов; неверную отклоняет ошибкой поля «Сумма».
+  // Переводит проверенную сумму в целых тенге в тиыны для хранения; неверную отклоняет ошибкой поля «Сумма».
   function parseAmount(value) {
     const message = amountError(value);
     if (message !== '') throw inputError(message, 'amount');
-    const [whole, fraction = ''] = normalizeAmount(value).split('.');
-    return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+    return Number(normalizeAmount(value)) * 100;
   }
 
   // Возвращает сегодняшнюю дату YYYY-MM-DD по местному времени браузера.
@@ -106,6 +107,8 @@ globalThis.ExpenseModel = (() => {
     const message = amountError(value);
     if (message === 'Введите сумму.') {
       return 'Введите лимит.';
+    } else if (message === 'Введите сумму в целых тенге, например 5 000.') {
+      return 'Введите лимит в целых тенге, например 5 000.';
     } else {
       return message.replace('Сумма должна', 'Лимит должен').replace('Сумма', 'Лимит');
     }

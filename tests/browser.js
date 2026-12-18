@@ -20,18 +20,18 @@
   try {
     win().localStorage.removeItem(win().ExpenseModel.STORAGE_KEY);win().localStorage.removeItem(win().ExpenseModel.BUDGET_KEY);await reload();
     check('Пустое состояние',get('count').textContent==='0'&&!get('empty-state').hidden&&compact(get('total').textContent)==='0,00₸');
-    add('1500,50');add('500.00','transport');add('200','food');
-    check('Добавление трёх расходов и итог 2200,50',get('count').textContent==='3'&&compact(get('total').textContent)==='2200,50₸');
-    check('Хранение целых тиынов',saved().expenses.map(e=>e.amountMinor).join(',')==='150050,50000,20000');
+    add('1500');add('500','transport');add('200','food');
+    check('Добавление трёх расходов и итог 2200',get('count').textContent==='3'&&compact(get('total').textContent)==='2200,00₸');
+    check('Хранение целых тиынов',saved().expenses.map(e=>e.amountMinor).join(',')==='150000,50000,20000');
     check('Дата и комментарий сохранены',saved().expenses[0].date==='2026-11-28'&&saved().expenses[0].note==='Учебная запись');
     await reload();
-    check('Три расхода и сумма пережили F5',get('count').textContent==='3'&&compact(get('total').textContent)==='2200,50₸');
-    for (const value of ['', '0','-20','текст','12,345','1e3','1000000000']) {
+    check('Три расхода и сумма пережили F5',get('count').textContent==='3'&&compact(get('total').textContent)==='2200,00₸');
+    for (const value of ['', '0','-20','текст','12,345','5,5','500.00','1e3','1000000000']) {
       add(value);check('Неверная сумма отклонена: '+JSON.stringify(value),get('count').textContent==='3'&&!get('amount-error').hidden&&get('form-error').hidden);
     }
     // specs/008-proverka-vvoda.md, шаг 2: точный текст ошибки под полем «Сумма».
     {
-      const texts={'':'Введите сумму.','   ':'Введите сумму.','abc':'Сумма должна быть числом, например 1 500,50.','1e3':'Сумма должна быть числом, например 1 500,50.','-500':'Сумма должна быть больше 0.','0':'Сумма должна быть больше 0.','12,345':'Не больше двух знаков после запятой, например 5,50.','99999999999':'Сумма не больше 999 999 999,99 ₸.'};
+      const texts={'':'Введите сумму.','   ':'Введите сумму.','abc':'Сумма должна быть числом, например 1 500.','1e3':'Сумма должна быть числом, например 1 500.','-500':'Сумма должна быть больше 0.','0':'Сумма должна быть больше 0.','5,5':'Введите сумму в целых тенге, например 5 000.','12,345':'Введите сумму в целых тенге, например 5 000.','99999999999':'Сумма не больше 999 999 999 ₸.'};
       const wrong=Object.entries(texts).filter(([value,text])=>{add(value);return get('amount-error').textContent!==text||get('amount').value!==value||doc().activeElement!==get('amount');}).map(([value])=>JSON.stringify(value));
       check('Точные тексты ошибок суммы под полем, введённое не стёрто'+(wrong.length?' ('+wrong.join(', ')+')':''),wrong.length===0&&get('count').textContent==='3');
       get('note').value='я'.repeat(121);add('abc','food','я'.repeat(121));
@@ -57,8 +57,8 @@
         check('Сегодняшняя дата убирает ошибку даты',get('date-error').hidden);
       }
     }
-    add('0,10');add('0.20');
-    check('Точное сложение десятичных сумм',compact(get('total').textContent)==='2200,80₸');
+    add('10');add('20');
+    check('Целые тенге складываются точно',compact(get('total').textContent)==='2230,00₸'&&saved().expenses.slice(-1)[0].amountMinor===2000);
     const html='<img src=x onerror=alert(1)>';
     add('1','other',html);
     check('Комментарий с HTML остаётся текстом',Array.from(doc().querySelectorAll('.expense-note')).some(el=>el.textContent===html)&&!doc().querySelector('.expense-note img'));
@@ -82,7 +82,7 @@
         let field=null;try{model.parseLimit(value);}catch(error){field=error.field;}
         check('Бюджет, пример 6: неверный лимит отклонён: '+JSON.stringify(value),field==='budget-amount');
       }
-      check('Бюджет, пример 6: лимит 1 000,5 = 1000,50',model.parseLimit('1 000,5')===100050);
+      check('Бюджет: лимит 1 000 = 1000,00, а 1 000,5 отклонён',model.parseLimit('1 000')===100000&&model.limitError('1 000,5')==='Введите лимит в целых тенге, например 5 000.');
       const limits={food:200000,transport:50000};
       check('Бюджет: лимиты сохраняются и восстанавливаются',JSON.stringify(model.restoreBudgets(model.serializeBudgets(limits)))===JSON.stringify(limits)&&JSON.stringify(model.restoreBudgets(null))==='{}');
       const broken=['мусор','{"version":2,"limits":{}}','{"version":1,"limits":{"cars":100}}','{"version":1,"limits":{"food":-1}}','{"version":1,"limits":{"food":10.5}}','{"version":1,"limits":[]}'];
@@ -104,12 +104,12 @@
       setLimit('food','');const emptyText=get('budget-error').textContent;
       setLimit('food','abc');const nanText=get('budget-error').textContent;
       get('budget-amount').value='2500';get('budget-amount').dispatchEvent(new Event('input',{bubbles:true}));
-      check('Лимит: свои тексты ошибок и ошибка пропадает при исправлении',emptyText==='Введите лимит.'&&nanText==='Лимит должен быть числом, например 1 500,50.'&&get('budget-error').hidden);
-      setLimit('transport','1 000,5');
-      check('Бюджет: ошибка очищается, лимит 1 000,5 = 1000,50',get('budget-error').hidden&&get('budget-amount').getAttribute('aria-invalid')===null&&savedLimits().limits.transport===100050);
+      check('Лимит: свои тексты ошибок и ошибка пропадает при исправлении',emptyText==='Введите лимит.'&&nanText==='Лимит должен быть числом, например 1 500.'&&get('budget-error').hidden);
+      setLimit('transport','1 000');
+      check('Бюджет: ошибка очищается, лимит 1 000 = 1000,00',get('budget-error').hidden&&get('budget-amount').getAttribute('aria-invalid')===null&&savedLimits().limits.transport===100000);
       await reload();
       get('budget-category').value='food';get('budget-category').dispatchEvent(new Event('change'));
-      check('Бюджет: лимиты пережили F5',compact(get('budget-current').textContent)==='Сейчас:2000,00₸вмесяц'&&savedLimits().limits.transport===100050);
+      check('Бюджет: лимиты пережили F5',compact(get('budget-current').textContent)==='Сейчас:2000,00₸вмесяц'&&savedLimits().limits.transport===100000);
       get('budget-category').value='transport';get('budget-category').dispatchEvent(new Event('change'));
       get('remove-budget').click();
       check('Бюджет: «Убрать лимит» удаляет только выбранный',get('budget-current').textContent==='Лимит не задан'&&!('transport' in savedLimits().limits)&&savedLimits().limits.food===200000&&doc().activeElement===get('budget-amount'));
@@ -155,17 +155,17 @@
       const addOn=(amount,date,category='food')=>{get('amount').value=amount;get('category').value=category;get('date').value=date;get('note').value='Бюджет';get('expense-form').requestSubmit();};
       const food=()=>get('budget-food');const spentText=()=>compact(food().querySelector('.budget-spent')?.textContent||'');
       win().localStorage.removeItem(model.STORAGE_KEY);win().localStorage.setItem(model.BUDGET_KEY,model.serializeBudgets({food:200000}));await reload();
-      addOn('1500,50',today);addOn('200',today);
-      check('Бюджет: добавление трат сразу пересчитывает бюджет',spentText()==='1700,50₸из2000,00₸'&&food().dataset.budgetState==='near');
+      addOn('1500',today);addOn('200',today);
+      check('Бюджет: добавление трат сразу пересчитывает бюджет',spentText()==='1700,00₸из2000,00₸'&&food().dataset.budgetState==='near');
       addOn('500',today);
-      check('Бюджет, пример 2 через форму: перерасход на 200,50',food().dataset.budgetState==='over'&&compact(food().querySelector('.budget-note').textContent)==='Перерасходна200,50₸');
+      check('Бюджет, пример 2 через форму: перерасход на 200',food().dataset.budgetState==='over'&&compact(food().querySelector('.budget-note').textContent)==='Перерасходна200,00₸');
       addOn('1000',prev);
-      check('Бюджет, пример 3 через форму: трата прошлого месяца не меняет бюджет',spentText()==='2200,50₸из2000,00₸'&&compact(get('category-food').textContent)==='3200,50₸'&&get('count').textContent==='4');
+      check('Бюджет, пример 3 через форму: трата прошлого месяца не меняет бюджет',spentText()==='2200,00₸из2000,00₸'&&compact(get('category-food').textContent)==='3200,00₸'&&get('count').textContent==='4');
       const row500=[...doc().querySelectorAll('.expense-row')].find(row=>compact(row.querySelector('.expense-amount').textContent)==='500,00₸');
       row500.querySelector('.delete-expense').click();
-      check('Бюджет, пример 4: удаление траты возвращает 1700,50 и «близко»',spentText()==='1700,50₸из2000,00₸'&&food().dataset.budgetState==='near'&&get('count').textContent==='3');
+      check('Бюджет, пример 4: удаление траты возвращает 1700 и «близко»',spentText()==='1700,00₸из2000,00₸'&&food().dataset.budgetState==='near'&&get('count').textContent==='3');
       await reload();
-      check('Бюджет, пример 7: после F5 бюджет тот же',spentText()==='1700,50₸из2000,00₸'&&food().dataset.budgetState==='near'&&compact(food().querySelector('.budget-note').textContent)==='Близкоклимиту·осталось299,50₸');
+      check('Бюджет, пример 7: после F5 бюджет тот же',spentText()==='1700,00₸из2000,00₸'&&food().dataset.budgetState==='near'&&compact(food().querySelector('.budget-note').textContent)==='Близкоклимиту·осталось300,00₸');
       win().localStorage.setItem(model.BUDGET_KEY,'повреждённые лимиты');await reload();
       addOn('100',today);
       check('Бюджет: при повреждённых лимитах расходы добавляются',get('count').textContent==='4'&&get('budget-food').textContent==='Лимиты недоступны');
@@ -182,15 +182,15 @@
     const baseline=saved().expenses.slice(0,3);
     win().localStorage.setItem(model.STORAGE_KEY,model.serialize(baseline));await reload();
     if(stage!=='add') {
-      check('Итоги категорий 1700,50 и 500,00',compact(get('category-food').textContent)==='1700,50₸'&&compact(get('category-transport').textContent)==='500,00₸');
+      check('Итоги категорий 1700,00 и 500,00',compact(get('category-food').textContent)==='1700,00₸'&&compact(get('category-transport').textContent)==='500,00₸');
       check('Все категории присутствуют',doc().querySelectorAll('[data-category-total]').length===5&&compact(get('category-home').textContent)==='0,00₸');
-      await reload();check('Категории пересчитались после F5',compact(get('category-food').textContent)==='1700,50₸');
+      await reload();check('Категории пересчитались после F5',compact(get('category-food').textContent)==='1700,00₸');
     }
     if(stage==='all') {
       const transport=doc().querySelectorAll('.expense-row')[1];
       transport.querySelector('button').focus();
       transport.querySelector('button').click();
-      check('Удаление транспорта пересчитало всё',get('count').textContent==='2'&&compact(get('total').textContent)==='1700,50₸'&&compact(get('category-transport').textContent)==='0,00₸');
+      check('Удаление транспорта пересчитало всё',get('count').textContent==='2'&&compact(get('total').textContent)==='1700,00₸'&&compact(get('category-transport').textContent)==='0,00₸');
       check('Фокус сохранён после удаления',doc().activeElement.classList.contains('delete-expense'));
       await reload();check('Удаление сохранено после F5',get('count').textContent==='2'&&saved().expenses.every(e=>e.category!=='transport'));
       for(const button of [...doc().querySelectorAll('.delete-expense')])button.click();
