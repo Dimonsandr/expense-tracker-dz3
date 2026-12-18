@@ -202,7 +202,10 @@
     if (field === 'amount') {
       return M.amountError(value);
     } else if (field === 'category') {
-      return Object.hasOwn(M.CATEGORIES, value) ? '' : 'Выберите категорию из списка.';
+      if (!Object.hasOwn(M.CATEGORIES, value)) {
+        return 'Выберите категорию из списка.';
+      }
+      return '';
     } else if (field === 'date') {
       if (!M.validDate(value)) {
         return 'Укажите существующую дату от 1970 до 2100 года.';
@@ -212,7 +215,10 @@
       return '';
     } else if (field === 'note') {
       const noteLength = value.trim().length;
-      return noteLength > 120 ? 'Комментарий не длиннее 120 символов, сейчас ' + noteLength + '.' : '';
+      if (noteLength > 120) {
+        return 'Комментарий не длиннее 120 символов, сейчас ' + noteLength + '.';
+      }
+      return '';
     }
     return '';
   }
