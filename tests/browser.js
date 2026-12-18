@@ -100,6 +100,11 @@
         setLimit('food',value);
         check('Бюджет: форма отклоняет лимит '+JSON.stringify(value),savedLimits().limits.food===200000&&!get('budget-error').hidden&&get('budget-amount').getAttribute('aria-invalid')==='true'&&doc().activeElement===get('budget-amount'));
       }
+      // Находка 1 из specs/009-proverka.md: тексты про лимит и снятие ошибки при исправлении.
+      setLimit('food','');const emptyText=get('budget-error').textContent;
+      setLimit('food','abc');const nanText=get('budget-error').textContent;
+      get('budget-amount').value='2500';get('budget-amount').dispatchEvent(new Event('input',{bubbles:true}));
+      check('Лимит: свои тексты ошибок и ошибка пропадает при исправлении',emptyText==='Введите лимит.'&&nanText==='Лимит должен быть числом, например 1 500,50.'&&get('budget-error').hidden);
       setLimit('transport','1 000,5');
       check('Бюджет: ошибка очищается, лимит 1 000,5 = 1000,50',get('budget-error').hidden&&get('budget-amount').getAttribute('aria-invalid')===null&&savedLimits().limits.transport===100050);
       await reload();

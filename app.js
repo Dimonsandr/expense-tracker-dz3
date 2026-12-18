@@ -307,6 +307,12 @@
     for (const id of ['budget-category', 'budget-amount']) $(id).removeAttribute('aria-invalid');
   }
 
+  // Исправил лимит — ошибка под полем пропадает сразу, как в форме расхода.
+  $('budget-amount').addEventListener('input', () => {
+    if ($('budget-error').hidden) return;
+    if (M.limitError($('budget-amount').value) === '') clearBudgetErrors();
+  });
+
   $('budget-category').addEventListener('change', () => {
     clearBudgetErrors();
     $('budget-status').textContent = '';

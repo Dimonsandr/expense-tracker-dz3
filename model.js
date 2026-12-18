@@ -90,13 +90,21 @@ globalThis.ExpenseModel = (() => {
   const BUDGET_KEY = 'expense-tracker-dz3/budgets-v1';
   const MONTH_NAMES = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
 
+  // Проверяет лимит теми же правилами, что и сумму, но говорит «лимит»: возвращает текст ошибки или пустую строку.
+  function limitError(value) {
+    const message = amountError(value);
+    if (message === 'Введите сумму.') {
+      return 'Введите лимит.';
+    } else {
+      return message.replace('Сумма должна', 'Лимит должен').replace('Сумма', 'Лимит');
+    }
+  }
+
   // Лимит проверяется теми же правилами, что и сумма расхода; ошибка относится к полю лимита.
   function parseLimit(value) {
-    try {
-      return parseAmount(value);
-    } catch (error) {
-      throw inputError(error.message, 'budget-amount');
-    }
+    const message = limitError(value);
+    if (message !== '') throw inputError(message, 'budget-amount');
+    return parseAmount(value);
   }
 
   function validateLimits(limits) {
@@ -145,5 +153,5 @@ globalThis.ExpenseModel = (() => {
   }
 
   return Object.freeze({STORAGE_KEY, MAX_ENTRIES, CATEGORIES, amountError, parseAmount, localToday, validDate, validateExpense, createExpense, restore, serialize, sumMinor, categoryTotals, formatMoney, formatDate,
-    BUDGET_KEY, parseLimit, restoreBudgets, serializeBudgets, currentMonth, formatMonth, monthCategoryTotals, budgetStatus});
+    BUDGET_KEY, limitError, parseLimit, restoreBudgets, serializeBudgets, currentMonth, formatMonth, monthCategoryTotals, budgetStatus});
 })();
