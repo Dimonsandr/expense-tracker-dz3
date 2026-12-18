@@ -5,6 +5,7 @@ globalThis.ExpenseModel = (() => {
   const MAX_AMOUNT_MINOR = 99999999999;
   const MAX_ENTRIES = 5000;
   const CATEGORIES = Object.freeze({food:'Еда', transport:'Транспорт', home:'Дом', health:'Здоровье', other:'Другое'});
+  // Создаёт ошибку ввода с именем поля, под которым её показать.
   function inputError(message, field) {
     const error = new Error(message);
     error.field = field;
@@ -42,11 +43,13 @@ globalThis.ExpenseModel = (() => {
     return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
   }
 
+  // Возвращает сегодняшнюю дату YYYY-MM-DD по местному времени браузера.
   function localToday() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
 
+  // Проверяет, что строка YYYY-MM-DD — существующая дата от 1970 до 2100 года.
   function validDate(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const [year, month, day] = value.split('-').map(Number);
@@ -54,6 +57,7 @@ globalThis.ExpenseModel = (() => {
     return year >= 1970 && year <= 2100 && date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
   }
 
+  // Проверяет запись расхода целиком и возвращает её чистую копию; неверную отклоняет ошибкой поля.
   function validateExpense(entry) {
     if (!entry || typeof entry !== 'object' || typeof entry.id !== 'string' || !/^[\w-]{1,80}$/.test(entry.id)) throw new Error('Неверный идентификатор записи.');
     if (!Number.isSafeInteger(entry.amountMinor) || entry.amountMinor <= 0 || entry.amountMinor > MAX_AMOUNT_MINOR) throw inputError('Неверная сохранённая сумма.', 'amount');
@@ -63,10 +67,12 @@ globalThis.ExpenseModel = (() => {
     return {id:entry.id, amountMinor:entry.amountMinor, category:entry.category, date:entry.date, note:entry.note};
   }
 
+  // Собирает новую запись расхода из значений формы.
   function createExpense(input, id) {
     return validateExpense({id, amountMinor:parseAmount(input.amount), category:input.category, date:input.date, note:String(input.note || '').trim()});
   }
 
+  // Читает сохранённые расходы из текста localStorage; повреждённые данные отклоняет.
   function restore(text) {
     if (text === null) return [];
     const saved = JSON.parse(text);
@@ -76,14 +82,19 @@ globalThis.ExpenseModel = (() => {
     return expenses;
   }
 
+  // Превращает список расходов в текст для localStorage.
   const serialize = expenses => JSON.stringify({version:1, expenses});
+  // Складывает суммы всех расходов в тиынах.
   const sumMinor = expenses => expenses.reduce((sum, entry) => sum + entry.amountMinor, 0);
+  // Считает сумму расходов по каждой из пяти категорий.
   function categoryTotals(expenses) {
     const totals = Object.fromEntries(Object.keys(CATEGORIES).map(key => [key, 0]));
     for (const entry of expenses) totals[entry.category] += entry.amountMinor;
     return totals;
   }
+  // Показывает тиыны как «1 500,50 ₸».
   const formatMoney = amountMinor => new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}).format(amountMinor / 100) + ' ₸';
+  // Показывает дату YYYY-MM-DD как DD.MM.YYYY.
   const formatDate = iso => iso.split('-').reverse().join('.');
 
   // ----- Бюджет по категориям (specs/004-category-budget.md) -----
@@ -107,6 +118,7 @@ globalThis.ExpenseModel = (() => {
     return parseAmount(value);
   }
 
+  // Проверяет объект лимитов: известные категории и целые тиыны больше нуля.
   function validateLimits(limits) {
     if (!limits || typeof limits !== 'object' || Array.isArray(limits)) throw new Error('Неверный формат лимитов.');
     const clean = {};
@@ -118,6 +130,7 @@ globalThis.ExpenseModel = (() => {
     return clean;
   }
 
+  // Читает сохранённые лимиты из текста localStorage; повреждённые отклоняет.
   function restoreBudgets(text) {
     if (text === null) return {};
     const saved = JSON.parse(text);
@@ -125,15 +138,18 @@ globalThis.ExpenseModel = (() => {
     return validateLimits(saved.limits);
   }
 
+  // Превращает проверенные лимиты в текст для localStorage.
   const serializeBudgets = limits => JSON.stringify({version:1, limits:validateLimits(limits)});
 
   // Месяц — строка YYYY-MM по местному времени браузера.
   const currentMonth = () => localToday().slice(0, 7);
+  // Показывает месяц YYYY-MM как «декабрь 2026».
   const formatMonth = month => {
     const [year, mon] = month.split('-').map(Number);
     return MONTH_NAMES[mon - 1] + ' ' + year;
   };
 
+  // Считает суммы по категориям только за указанный месяц.
   function monthCategoryTotals(expenses, month) {
     return categoryTotals(expenses.filter(entry => entry.date.slice(0, 7) === month));
   }

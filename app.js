@@ -14,6 +14,7 @@
     $('add-expense').disabled = true;
   }
 
+  // Сохраняет новый список расходов в localStorage; при сбое показывает предупреждение и возвращает false.
   function persist(nextExpenses) {
     if (!storageReadable) return false;
     try {
@@ -69,6 +70,7 @@
     return box;
   }
 
+  // Перерисовывает итоги, категории с бюджетом и журнал расходов из сохранённых данных.
   function render() {
     $('expenses').replaceChildren();
     $('total').textContent = M.formatMoney(M.sumMinor(expenses));
@@ -144,6 +146,7 @@
     void element.offsetWidth;
     element.classList.add(className);
   }
+  // Запускает анимации итога и счётчика, а при добавлении — ещё монетку и конфетти.
   function celebrateChange({added = false} = {}) {
     replayClass($('total'), 'is-bumped');
     replayClass($('count'), 'is-bumped');
@@ -154,6 +157,7 @@
     }
   }
   const CONFETTI_COLORS = ['#3d5afe', '#7c4dff', '#ff4f8b', '#ff8a50', '#ffc233', '#1fc59a', '#2fa8ff'];
+  // Выпускает конфетти из кнопки, если система не просит уменьшить движение.
   function confetti(origin) {
     if (!origin || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const box = origin.getBoundingClientRect();
@@ -287,6 +291,7 @@
     $('save-budget').disabled = true;
   }
 
+  // Сохраняет лимиты отдельно от расходов; при сбое показывает предупреждение и возвращает false.
   function persistBudgets(nextLimits) {
     if (!budgetsReadable) return false;
     try {
@@ -302,12 +307,14 @@
     }
   }
 
+  // Показывает текущий лимит выбранной категории и включает или выключает «Убрать лимит».
   function renderBudgetForm() {
     const limit = limits[$('budget-category').value];
     $('budget-current').textContent = limit ? 'Сейчас: ' + M.formatMoney(limit) + ' в месяц' : 'Лимит не задан';
     $('remove-budget').disabled = !budgetsReadable || !limit;
   }
 
+  // Убирает ошибку под полем лимита и отметки aria-invalid в форме бюджета.
   function clearBudgetErrors() {
     $('budget-error').hidden = true;
     for (const id of ['budget-category', 'budget-amount']) $(id).removeAttribute('aria-invalid');

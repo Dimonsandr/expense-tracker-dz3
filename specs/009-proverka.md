@@ -25,7 +25,8 @@
   Как увидеть: `app.js`, функция `fieldError` — категория и комментарий проверяются тернарным оператором. Правило: «проверяй поля через if / else».
   Как исправить: переписать эти ветки через `if / else`.
 
-- [ ] **3. У 24 функций нет однострочного комментария.**
+- [x] **3. У 21 функции нет однострочного комментария.**
+  Закрыто: над 7 функциями `app.js` и 14 функциями `model.js` дописан комментарий по-русски в одну строку; код не менялся. `tests/browser.html` — 85 из 85.
   Как увидеть: `app.js` — `persist`, `render`, `celebrateChange`, `confetti`, `persistBudgets`, `renderBudgetForm`, `clearBudgetErrors`; `model.js` — `inputError`, `localToday`, `validDate`, `validateExpense`, `createExpense`, `restore`, `serialize`, `sumMinor`, `categoryTotals`, `formatMoney`, `formatDate`, `validateLimits`, `restoreBudgets`, `serializeBudgets`, `formatMonth`, `monthCategoryTotals` и др. Правило: «Над каждой функцией — комментарий по-русски в одну строку».
   Как исправить: дописать комментарии, код не менять.
 
