@@ -173,11 +173,33 @@
     }
   }
 
+  // ----- Проверка ввода формы «Новый расход» (specs/008-proverka-vvoda.md) -----
+  const EXPENSE_FIELDS = ['amount', 'category', 'date', 'note'];
+
+  // Убирает ошибку под одним полем и отметку aria-invalid.
+  function clearFieldError(field) {
+    $(field + '-error').textContent = '';
+    $(field + '-error').hidden = true;
+    $(field).removeAttribute('aria-invalid');
+  }
+
+  // Показывает текст ошибки под полем и отмечает поле как неверное.
+  function showFieldError(field, message) {
+    $(field + '-error').textContent = message;
+    $(field + '-error').hidden = false;
+    $(field).setAttribute('aria-invalid', 'true');
+  }
+
+  // Перед новой проверкой убирает все прошлые ошибки формы.
+  function clearExpenseErrors() {
+    $('form-error').hidden = true;
+    for (const field of EXPENSE_FIELDS) clearFieldError(field);
+  }
+
   $('date').value = M.localToday();
   $('expense-form').addEventListener('submit', event => {
     event.preventDefault();
-    $('form-error').hidden = true;
-    for (const id of ['amount','category','date','note']) $(id).removeAttribute('aria-invalid');
+    clearExpenseErrors();
     try {
       if (expenses.length >= M.MAX_ENTRIES) throw new Error('Достигнут предел: 5 000 записей.');
       const id = globalThis.crypto?.randomUUID?.() || 'expense-' + Date.now() + '-' + Math.random().toString(36).slice(2);
@@ -190,11 +212,12 @@
       $('amount').focus();
       $('status').textContent = 'Расход добавлен и сохранён в этом браузере.';
     } catch (error) {
-      $('form-error').textContent = error.message;
-      $('form-error').hidden = false;
-      if (['amount','category','date','note'].includes(error.field)) {
-        $(error.field).setAttribute('aria-invalid', 'true');
+      if (EXPENSE_FIELDS.includes(error.field)) {
+        showFieldError(error.field, error.message);
         $(error.field).focus();
+      } else {
+        $('form-error').textContent = error.message;
+        $('form-error').hidden = false;
       }
     }
   });

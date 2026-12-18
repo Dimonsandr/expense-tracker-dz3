@@ -27,7 +27,7 @@
     await reload();
     check('Три расхода и сумма пережили F5',get('count').textContent==='3'&&compact(get('total').textContent)==='2200,50₸');
     for (const value of ['', '0','-20','текст','12,345','1e3','1000000000']) {
-      add(value);check('Неверная сумма отклонена: '+JSON.stringify(value),get('count').textContent==='3'&&!get('form-error').hidden);
+      add(value);check('Неверная сумма отклонена: '+JSON.stringify(value),get('count').textContent==='3'&&!get('amount-error').hidden&&get('form-error').hidden);
     }
     add('0,10');add('0.20');
     check('Точное сложение десятичных сумм',compact(get('total').textContent)==='2200,80₸');
