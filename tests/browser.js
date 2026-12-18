@@ -36,6 +36,9 @@
       check('Точные тексты ошибок суммы под полем, введённое не стёрто'+(wrong.length?' ('+wrong.join(', ')+')':''),wrong.length===0&&get('count').textContent==='3');
       get('note').value='я'.repeat(121);add('abc','food','я'.repeat(121));
       check('Две ошибки сразу: под суммой и под комментарием, курсор в сумме',!get('amount-error').hidden&&!get('note-error').hidden&&doc().activeElement===get('amount'));
+      // Шаг 3: maxlength убран — 300 букв не обрезаются молча, а дают ошибку с числом символов.
+      add('100','food','а'.repeat(300));
+      check('Комментарий 300 букв: ошибка «сейчас 300», запись не добавлена, текст не обрезан',get('note-error').textContent==='Комментарий не длиннее 120 символов, сейчас 300.'&&get('note').value.length===300&&!get('note').hasAttribute('maxlength')&&get('count').textContent==='3'&&doc().activeElement===get('note'));
     }
     add('0,10');add('0.20');
     check('Точное сложение десятичных сумм',compact(get('total').textContent)==='2200,80₸');

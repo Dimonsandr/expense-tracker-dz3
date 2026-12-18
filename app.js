@@ -209,8 +209,9 @@
     if (!M.validDate($('date').value)) {
       errors.push(['date', 'Укажите существующую дату от 1970 до 2100 года.']);
     }
-    if ($('note').value.trim().length > 120) {
-      errors.push(['note', 'Комментарий должен быть не длиннее 120 символов.']);
+    const noteLength = $('note').value.trim().length;
+    if (noteLength > 120) {
+      errors.push(['note', 'Комментарий не длиннее 120 символов, сейчас ' + noteLength + '.']);
     }
     return errors;
   }
