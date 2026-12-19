@@ -19,6 +19,84 @@
     @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
     @keyframes error-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slide-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* ---- «Вау»-слой: эффекты от Syntx AI (второй запрос) + доработки агента. Только CSS, выключается при «уменьшить движение». ---- */
+    @property --border-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    @keyframes aurora-breathe { 0%, 100% { transform: translate3d(-3%, 0, 0) scale(1); opacity: .5; } 50% { transform: translate3d(3%, 2%, 0) scale(1.08); opacity: .8; } }
+    @keyframes heading-rise { from { clip-path: inset(100% 0 0); transform: translateY(.35em); } to { clip-path: inset(-10% 0 -20%); transform: translateY(0); } }
+    @keyframes gradient-flow { to { background-position: 200% center; } }
+    @keyframes mascot-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
+    @keyframes scroll-reveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes border-orbit { to { --border-angle: 360deg; } }
+    @keyframes button-arrive { 0% { transform: translateY(8px) scale(.97); } 65% { transform: translateY(-2px) scale(1.015); } 100% { transform: translateY(0) scale(1); } }
+    /* доработки агента */
+    @keyframes scroll-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes icon-hop { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-6px) rotate(-10deg); } 70% { transform: translateY(1px) rotate(6deg); } }
+    @keyframes glow-pulse { 0%, 100% { box-shadow: 0 4px 0 #2f2ab0, 0 14px 28px #7c4dff55, 0 0 0 0 #a78bfa66; } 50% { box-shadow: 0 4px 0 #2f2ab0, 0 14px 28px #7c4dff55, 0 0 0 10px #a78bfa00; } }
+
+    @layer components {
+      @media (prefers-reduced-motion: no-preference) {
+        /* Syntx: «дышащие» аврора-пятна за заголовком (inset без выхода за край экрана) */
+        .intro { position: relative !important; isolation: isolate !important; }
+        .intro::before {
+          content: "" !important; position: absolute !important; z-index: -1 !important; inset: -12% 0 !important; pointer-events: none !important;
+          background: radial-gradient(ellipse at 18% 35%, rgb(211 190 255 / .45), transparent 42%), radial-gradient(ellipse at 80% 25%, rgb(255 190 212 / .42), transparent 40%), radial-gradient(ellipse at 62% 90%, rgb(255 222 190 / .38), transparent 44%) !important;
+          filter: blur(22px) !important; animation: aurora-breathe 12s ease-in-out infinite alternate !important;
+        }
+        /* Syntx: заголовок всплывает из-под маски, акцент переливается */
+        .intro h1 { animation: heading-rise 850ms cubic-bezier(.2, .75, .2, 1) both !important; }
+        .h1-accent {
+          color: transparent !important; background: linear-gradient(100deg, #7c4dff 5%, #e05a9b 42%, #f2a66a 70%, #7c4dff 95%) !important;
+          background-size: 200% auto !important; -webkit-background-clip: text !important; background-clip: text !important;
+          animation: gradient-flow 8s linear infinite !important;
+        }
+        /* Syntx: монетка парит */
+        .hero-art { animation: mascot-float 4.8s ease-in-out infinite !important; }
+
+        /* Syntx: блоки проявляются при прокрутке (новая строка журнала — своя анимация въезда) */
+        @supports (animation-timeline: view()) {
+          .category-section, .entry-panel, .ledger-panel, .expense-row:not(.is-new) {
+            animation: scroll-reveal linear both !important; animation-timeline: view() !important; animation-range: entry 0px entry 160px !important;
+          }
+        }
+
+        /* Syntx: бегущая светящаяся рамка у карточек категорий (::after — ::before уже занят цветной полоской) */
+        #category-totals > div { position: relative !important; isolation: isolate !important; }
+        #category-totals > div::after {
+          content: "" !important; position: absolute !important; inset: -1px !important; border-radius: inherit !important; padding: 2px !important; pointer-events: none !important;
+          background: conic-gradient(from var(--border-angle), transparent 0 62%, rgb(167 139 250 / .95) 76%, rgb(255 120 170 / .95) 86%, transparent 96%) !important;
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important; -webkit-mask-composite: xor !important; mask-composite: exclude !important;
+          animation: border-orbit 6s linear infinite !important;
+        }
+        /* Syntx: 3D-наклон карточек при наведении (только на устройствах с мышью) */
+        @media (hover: hover) {
+          #category-totals > div, .overview > div { transition: transform 350ms cubic-bezier(.2, .75, .2, 1), box-shadow 350ms ease !important; }
+          #category-totals > div:hover, .overview > div:hover { transform: perspective(900px) rotateX(4deg) rotateY(-4deg) translateY(-6px) !important; box-shadow: 0 22px 48px rgb(113 83 141 / .2) !important; }
+          /* агент: иконка категории подпрыгивает при наведении на карточку */
+          #category-totals > div:hover dt::before { animation: icon-hop 600ms cubic-bezier(.3, 1.4, .5, 1) !important; display: inline-grid; }
+          /* агент: × поворачивается */
+          .delete-expense { transition: transform 250ms ease, background 200ms, color 200ms !important; }
+          .delete-expense:hover { transform: rotate(90deg) scale(1.1) !important; }
+        }
+
+        /* Syntx: кнопка «Добавить расход» прилетает и пружинит; агент: мягкая пульсация свечения */
+        #add-expense { animation: button-arrive 650ms 300ms both, glow-pulse 2.6s 1.2s ease-in-out infinite !important; transition: transform 220ms cubic-bezier(.2, .8, .2, 1), filter 220ms ease !important; }
+        #add-expense:hover { transform: translateY(-3px) scale(1.025) !important; filter: saturate(1.1) !important; }
+        #add-expense:active { transform: translateY(0) scale(.985) !important; }
+
+        /* агент: полоска прогресса прокрутки под шапкой */
+        @supports (animation-timeline: scroll()) {
+          .site-header::before {
+            content: "" !important; position: absolute !important; left: 0 !important; right: 0 !important; bottom: -1px !important; height: 3px !important; z-index: 2 !important;
+            background: linear-gradient(90deg, #7c4dff, #e05a9b, #f2a66a) !important; transform-origin: left !important;
+            animation: scroll-progress linear both !important; animation-timeline: scroll(root) !important;
+          }
+        }
+        /* агент: полоски бюджета наполняются слева */
+        .budget-fill { transform-origin: left; animation: bar-grow 900ms 400ms cubic-bezier(.2, .8, .2, 1) both; }
+      }
+    }
   </style>
   <!-- ?v= — версия файлов: после изменения CSS или JS увеличить её, чтобы браузер не взял старую копию из кэша. -->
   <link rel="stylesheet" href="styles.css?v=2026-12-18b">
