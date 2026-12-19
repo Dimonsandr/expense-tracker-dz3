@@ -7,6 +7,19 @@
   <title>Учёт расходов</title>
   <!-- Tailwind (урок 14): адаптивность — классами sm:, md:, lg: прямо в разметке. Без сети страница работает, но без этих классов. -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+  <!-- Анимации (сгенерированы Syntx AI, GPT 6 Luna): появление карточек, встряска поля с ошибкой, въезд новой строки. Всё через motion-safe: — при «уменьшить движение» выключено. -->
+  <style type="text/tailwindcss">
+    @theme {
+      --animate-fade-up: fade-up 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      --animate-shake: shake 420ms ease-in-out;
+      --animate-error-in: error-in 260ms ease-out both;
+      --animate-slide-in: slide-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+    @keyframes error-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slide-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: translateX(0); } }
+  </style>
   <!-- ?v= — версия файлов: после изменения CSS или JS увеличить её, чтобы браузер не взял старую копию из кэша. -->
   <link rel="stylesheet" href="styles.css?v=2026-12-18b">
   <link rel="stylesheet" href="features.css?v=2026-12-18b">
@@ -28,31 +41,31 @@
         </div>
       </div>
     </section>
-    <section class="overview grid-cols-1! sm:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]!" aria-label="Общие итоги"><div class="overview-total"><span>Всего потрачено</span><strong id="total" class="text-[clamp(28px,9vw,43px)]! [overflow-wrap:break-word]!" aria-live="polite">0,00 ₸</strong><small>За всё время</small></div><div class="overview-count"><span>Расходов в списке</span><strong id="count">0</strong><small>Каждая запись сохранена</small></div></section>
-    <section class="category-section" aria-labelledby="categories-heading"><h2 id="categories-heading">По категориям</h2><p id="budget-month" class="budget-month"></p><dl id="category-totals" class="category-totals grid-cols-2! md:grid-cols-3! lg:grid-cols-5! [&_dd:not(.category-budget)]:whitespace-nowrap! [&_dd:not(.category-budget)]:text-[clamp(14px,4.2vw,19px)]!"></dl></section>
+    <section class="overview grid-cols-1! sm:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]!" aria-label="Общие итоги"><div class="overview-total motion-safe:animate-fade-up! motion-safe:transition-transform! motion-safe:duration-200! motion-safe:hover:-translate-y-1!"><span>Всего потрачено</span><strong id="total" class="text-[clamp(28px,9vw,43px)]! [overflow-wrap:break-word]!" aria-live="polite">0,00 ₸</strong><small>За всё время</small></div><div class="overview-count motion-safe:animate-[fade-up_620ms_cubic-bezier(0.2,0.7,0.2,1)_90ms_both]! motion-safe:transition-transform! motion-safe:duration-200! motion-safe:hover:-translate-y-1!"><span>Расходов в списке</span><strong id="count">0</strong><small>Каждая запись сохранена</small></div></section>
+    <section class="category-section" aria-labelledby="categories-heading"><h2 id="categories-heading">По категориям</h2><p id="budget-month" class="budget-month"></p><dl id="category-totals" class="category-totals grid-cols-2! md:grid-cols-3! lg:grid-cols-5! [&_dd:not(.category-budget)]:whitespace-nowrap! [&_dd:not(.category-budget)]:text-[clamp(14px,4.2vw,19px)]! motion-safe:[&>div]:animate-fade-up! [&>div:nth-child(1)]:[animation-delay:180ms]! [&>div:nth-child(2)]:[animation-delay:270ms]! [&>div:nth-child(3)]:[animation-delay:360ms]! [&>div:nth-child(4)]:[animation-delay:450ms]! [&>div:nth-child(5)]:[animation-delay:540ms]! motion-safe:[&>div]:transition-transform! motion-safe:[&>div]:duration-200! motion-safe:[&>div:hover]:-translate-y-1!"></dl></section>
     <p id="storage-warning" class="warning" role="alert" hidden></p>
     <div class="workspace">
       <section class="entry-panel" aria-labelledby="form-heading"><div class="section-heading"><span class="step" aria-hidden="true">+</span><h2 id="form-heading">Новый расход</h2></div><p class="section-description">Запишите покупку, пока помните.</p>
         <form id="expense-form" novalidate>
-          <label for="amount">Сумма, ₸</label><input id="amount" name="amount" type="text" inputmode="decimal" placeholder="Например, 1 500" autocomplete="off" maxlength="30" aria-describedby="amount-hint amount-error" required><small id="amount-hint">Целое число тенге, без копеек: например, 1 500.</small><p id="amount-error" class="form-error field-error" hidden></p>
-          <label for="category">Категория</label><select id="category" name="category" aria-describedby="category-error"><option value="food">Еда</option><option value="transport">Транспорт</option><option value="home">Дом</option><option value="health">Здоровье</option><option value="other">Другое</option></select><p id="category-error" class="form-error field-error" hidden></p>
-          <label for="date">Дата</label><input id="date" name="date" type="date" min="1970-01-01" max="2100-12-31" aria-describedby="date-error" required><p id="date-error" class="form-error field-error" hidden></p>
-          <label for="note">Комментарий <span class="optional">необязательно</span></label><input id="note" name="note" type="text" placeholder="Например, продукты на ужин" autocomplete="off" aria-describedby="note-error"><p id="note-error" class="form-error field-error" hidden></p>
-          <p id="form-error" class="form-error" role="alert" hidden></p><button id="add-expense" type="submit">Добавить расход <span aria-hidden="true">+</span></button>
+          <label for="amount">Сумма, ₸</label><input id="amount" class="motion-safe:aria-[invalid=true]:animate-shake!" name="amount" type="text" inputmode="decimal" placeholder="Например, 1 500" autocomplete="off" maxlength="30" aria-describedby="amount-hint amount-error" required><small id="amount-hint">Целое число тенге, без копеек: например, 1 500.</small><p id="amount-error" class="form-error field-error motion-safe:animate-error-in!" hidden></p>
+          <label for="category">Категория</label><select id="category" class="motion-safe:aria-[invalid=true]:animate-shake!" name="category" aria-describedby="category-error"><option value="food">Еда</option><option value="transport">Транспорт</option><option value="home">Дом</option><option value="health">Здоровье</option><option value="other">Другое</option></select><p id="category-error" class="form-error field-error motion-safe:animate-error-in!" hidden></p>
+          <label for="date">Дата</label><input id="date" class="motion-safe:aria-[invalid=true]:animate-shake!" name="date" type="date" min="1970-01-01" max="2100-12-31" aria-describedby="date-error" required><p id="date-error" class="form-error field-error motion-safe:animate-error-in!" hidden></p>
+          <label for="note">Комментарий <span class="optional">необязательно</span></label><input id="note" class="motion-safe:aria-[invalid=true]:animate-shake!" name="note" type="text" placeholder="Например, продукты на ужин" autocomplete="off" aria-describedby="note-error"><p id="note-error" class="form-error field-error motion-safe:animate-error-in!" hidden></p>
+          <p id="form-error" class="form-error" role="alert" hidden></p><button id="add-expense" type="submit" class="motion-safe:transition-transform! motion-safe:duration-200! motion-safe:hover:-translate-y-0.5!">Добавить расход <span aria-hidden="true">+</span></button>
           <p class="save-hint">Записи останутся после обновления страницы.</p>
         </form>
         <section class="budget-block" aria-labelledby="budget-heading"><div class="section-heading"><span class="step" aria-hidden="true">₸</span><h2 id="budget-heading">Бюджет на месяц</h2></div><p class="section-description">Лимит для категории на каждый месяц. Считаются только траты текущего месяца.</p>
           <p id="budget-warning" class="warning" role="alert" hidden></p>
           <form id="budget-form" novalidate>
             <label for="budget-category">Категория лимита</label><select id="budget-category" name="budget-category"><option value="food">Еда</option><option value="transport">Транспорт</option><option value="home">Дом</option><option value="health">Здоровье</option><option value="other">Другое</option></select>
-            <label for="budget-amount">Лимит в месяц, ₸</label><input id="budget-amount" name="budget-amount" type="text" inputmode="decimal" placeholder="Например, 50 000" autocomplete="off" maxlength="30" aria-describedby="budget-current budget-error"><small id="budget-current" class="budget-current">Лимит не задан</small>
-            <p id="budget-error" class="form-error" role="alert" hidden></p>
+            <label for="budget-amount">Лимит в месяц, ₸</label><input id="budget-amount" class="motion-safe:aria-[invalid=true]:animate-shake!" name="budget-amount" type="text" inputmode="decimal" placeholder="Например, 50 000" autocomplete="off" maxlength="30" aria-describedby="budget-current budget-error"><small id="budget-current" class="budget-current">Лимит не задан</small>
+            <p id="budget-error" class="form-error motion-safe:animate-error-in!" role="alert" hidden></p>
             <div class="budget-actions"><button id="save-budget" type="submit">Сохранить лимит</button><button id="remove-budget" type="button">Убрать лимит</button></div>
             <p id="budget-status" class="status" role="status" aria-live="polite"></p>
           </form>
         </section>
       </section>
-      <section class="ledger-panel" aria-labelledby="ledger-heading"><div class="ledger-heading"><div><p class="eyebrow">ВАШ ЖУРНАЛ</p><h2 id="ledger-heading">Все расходы</h2></div><span class="local-label">Локально</span></div><div id="empty-state" class="empty-state"><span class="empty-symbol" aria-hidden="true">+</span><h3>Пока ни одной траты</h3><p>Добавьте первый расход.<br>Он появится здесь, а сумма обновится сразу.</p></div><ul id="expenses" class="expense-list [&>li]:grid-cols-[32px_minmax(0,1fr)_44px]! [&_.delete-expense]:min-w-11! [&_.delete-expense]:min-h-11! [&>li]:gap-y-1.5! [&_.category-icon]:[grid-area:1/1/3/2]! [&_.expense-amount]:[grid-area:2/2/3/3]! [&_.expense-amount]:text-left! [&_.delete-expense]:[grid-area:1/3/3/4]! sm:[&>li]:grid-cols-[40px_minmax(0,1fr)_auto_44px]! sm:[&_.category-icon]:[grid-area:auto]! sm:[&_.expense-amount]:[grid-area:auto]! sm:[&_.expense-amount]:text-right! sm:[&_.delete-expense]:[grid-area:auto]!" aria-label="Список расходов"></ul><p id="status" class="status" role="status" aria-live="polite"></p></section>
+      <section class="ledger-panel" aria-labelledby="ledger-heading"><div class="ledger-heading"><div><p class="eyebrow">ВАШ ЖУРНАЛ</p><h2 id="ledger-heading">Все расходы</h2></div><span class="local-label">Локально</span></div><div id="empty-state" class="empty-state"><span class="empty-symbol" aria-hidden="true">+</span><h3>Пока ни одной траты</h3><p>Добавьте первый расход.<br>Он появится здесь, а сумма обновится сразу.</p></div><ul id="expenses" class="expense-list motion-safe:[&>li.is-new]:animate-slide-in! motion-safe:[&_.delete-expense]:transition-transform! motion-safe:[&_.delete-expense]:duration-200! motion-safe:[&_.delete-expense:hover]:-translate-y-0.5! [&>li]:grid-cols-[32px_minmax(0,1fr)_44px]! [&_.delete-expense]:min-w-11! [&_.delete-expense]:min-h-11! [&>li]:gap-y-1.5! [&_.category-icon]:[grid-area:1/1/3/2]! [&_.expense-amount]:[grid-area:2/2/3/3]! [&_.expense-amount]:text-left! [&_.delete-expense]:[grid-area:1/3/3/4]! sm:[&>li]:grid-cols-[40px_minmax(0,1fr)_auto_44px]! sm:[&_.category-icon]:[grid-area:auto]! sm:[&_.expense-amount]:[grid-area:auto]! sm:[&_.expense-amount]:text-right! sm:[&_.delete-expense]:[grid-area:auto]!" aria-label="Список расходов"></ul><p id="status" class="status" role="status" aria-live="polite"></p></section>
     </div>
     <footer><span>Учёт расходов</span><span>Без сервера. Данные под вашим контролем.</span></footer>
   </main>
