@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <title>Учёт расходов</title>
   <!-- Tailwind (урок 14): адаптивность — классами sm:, md:, lg: прямо в разметке. Без сети страница работает, но без этих классов. -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
@@ -53,6 +53,95 @@
         .bg-deco span:nth-child(2n) { animation-duration: 24s; animation-delay: -6s; }
         .bg-deco span:nth-child(3n) { animation-duration: 30s; animation-delay: -12s; animation-direction: alternate-reverse; }
       }
+    }
+    /* ---- Тёмная тема (агент): глубокий фиолетово-синий фон, тёмные «стеклянные» карточки, светлый текст ---- */
+    @layer components {
+      :root { color-scheme: dark; color: #e8e5ff !important; --ink: #f3f0ff !important; --muted: #aaa4cc !important; --card: #1a1436e6 !important; }
+      html { background: linear-gradient(135deg, #0e0a22 0%, #1b1040 30%, #26123d 55%, #1a1233 75%, #0b1c2c 100%) !important; background-size: 220% 220% !important; }
+      body { background: radial-gradient(#ffffff12 1.1px, transparent 1.6px) 0 0 / 24px 24px !important; color: #e8e5ff; }
+      body::before { background: radial-gradient(circle, #6d3cff 0, transparent 62%) !important; opacity: .45 !important; }
+      body::after { background: radial-gradient(circle, #ff6a3d 0, transparent 62%) !important; opacity: .3 !important; }
+      html::before { background: radial-gradient(circle, #10c79e 0, transparent 62%) !important; opacity: .25 !important; }
+      html::after { background: radial-gradient(circle, #ff3d8b 0, transparent 62%) !important; opacity: .3 !important; }
+      .bg-deco span { color: #b79cff !important; opacity: .13 !important; }
+      .bg-deco .deco-coin { opacity: .26 !important; }
+
+      .site-header { background: #120d28b8 !important; box-shadow: 0 1px 0 #ffffff12 !important; }
+      .brand { color: #f3f0ff !important; }
+      .brand-detail { color: #9d97c0 !important; border-color: #3a3360 !important; }
+      .privacy { color: #aaa4cc !important; }
+      .intro-copy > .eyebrow { background: #ffffff0f !important; border-color: #ffffff22 !important; color: #cdbcff !important; box-shadow: none !important; }
+      h1 { color: #f6f3ff !important; }
+      .intro-description { color: #b6b0d8 !important; }
+      .intro::before { background: radial-gradient(ellipse at 18% 35%, rgb(124 77 255 / .35), transparent 42%), radial-gradient(ellipse at 80% 25%, rgb(255 79 139 / .28), transparent 40%), radial-gradient(ellipse at 62% 90%, rgb(255 138 80 / .22), transparent 44%) !important; }
+      .coin-stage::before { background: linear-gradient(150deg, #3a2a86, #5b2466 70%, #5c3a1c) !important; }
+
+      .overview-total { box-shadow: 0 20px 50px #7c4dff55, 0 0 0 1px #ffffff26 inset !important; }
+      .category-section > h2, h2, .ledger-heading h2 { color: #f3f0ff !important; }
+      .budget-month, .section-description { color: #aaa4cc !important; }
+      .category-totals > div {
+        background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 24%, #18123a) 0%, #18123a 70%) !important;
+        border-color: color-mix(in srgb, var(--accent) 40%, #18123a) !important;
+        box-shadow: 0 14px 34px #00000055, 0 0 24px color-mix(in srgb, var(--accent) 18%, transparent) !important;
+      }
+      .category-totals dt { color: #d2ccf2 !important; }
+      .category-totals dd { color: #ffffff !important; }
+      .category-totals dt::before { background: color-mix(in srgb, var(--accent) 40%, #18123a) !important; }
+      .category-totals dd.category-budget { color: #bcb6de !important; }
+      .budget-spent { color: #ece8ff !important; }
+      .budget-none { color: #8f88b3 !important; }
+      .budget-bar { background: #ffffff17 !important; box-shadow: none !important; }
+      .category-budget[data-budget-state="near"] .budget-note { color: #ffd36b !important; }
+      .category-budget[data-budget-state="over"] .budget-note { color: #ff8da1 !important; }
+
+      .entry-panel, .ledger-panel {
+        background: linear-gradient(#17122fed, #17122fed) padding-box, linear-gradient(140deg, #6d4cff, #c2417e 45%, #c4702c 75%, #1fa883) border-box !important;
+        box-shadow: 0 22px 50px #00000066, 0 0 40px #7c4dff22 !important;
+      }
+      label { color: #ddd7fb !important; }
+      .optional, #amount-hint, .budget-current, .save-hint { color: #9f99c4 !important; }
+      input, select { background: #0f0b24 !important; border-color: #3b3466 !important; color: #f3f0ff !important; }
+      input:hover, select:hover { border-color: #6d5bd0 !important; }
+      input:focus, select:focus { border-color: #9b7dff !important; box-shadow: 0 0 0 4px #7c4dff40 !important; }
+      input::placeholder, #amount::placeholder { color: #7d77a6 !important; }
+      option { background: #17122f; color: #f3f0ff; }
+      input[aria-invalid=true], select[aria-invalid=true] { border-color: #ff6b81 !important; box-shadow: 0 0 0 3px #ff6b8133 !important; }
+      .form-error, .warning { color: #ff9aac !important; }
+      .warning { border-color: #5a2a3a !important; }
+      .budget-block { border-top-color: #3a3360 !important; }
+      #remove-budget { background: #ffffff10 !important; color: #d8ceff !important; border-color: #3b3466 !important; }
+      #remove-budget:hover:not(:disabled) { background: #3a1a2e !important; color: #ff9ab0 !important; border-color: #6a2a44 !important; }
+
+      .ledger-heading { border-color: #2c2552 !important; }
+      .local-label { background: linear-gradient(140deg, #0f3d30, #0b5a44) !important; color: #93f2cf !important; }
+      .expense-row { border-color: #2a2449 !important; }
+      .expense-row:hover { background: linear-gradient(90deg, #251d4c, #2f1a3c) !important; }
+      .expense-row.is-new { background: linear-gradient(90deg, #2e2368, #3a1d46) !important; }
+      .expense-details strong, .expense-amount { color: #f6f3ff !important; }
+      .expense-details time { color: #938cb8 !important; }
+      .expense-note { color: #b6b0d8 !important; }
+      .category-icon.category-food { background: linear-gradient(140deg, #3b2d7a, #523ca6) !important; }
+      .category-icon.category-transport { background: linear-gradient(140deg, #5a3a22, #80502a) !important; }
+      .category-icon.category-home { background: linear-gradient(140deg, #164a3c, #1f6e55) !important; }
+      .category-icon.category-health { background: linear-gradient(140deg, #5a2238, #803052) !important; }
+      .category-icon.category-other { background: linear-gradient(140deg, #173b5e, #215486) !important; }
+      .delete-expense { color: #938cb8 !important; }
+      .delete-expense:hover:not(:disabled) { background: #3a1a2e !important; color: #ff8da1 !important; }
+      .empty-state .empty-symbol { background: linear-gradient(140deg, #2e2368, #3a1d46) !important; color: #cdbcff !important; }
+      .empty-state h3 { color: #ece8ff !important; }
+      .empty-state p { color: #9f99c4 !important; }
+      .status { color: #84e6bd !important; }
+      footer { border-color: #2c2552 !important; color: #938cb8 !important; }
+
+      /* ---- Большие мониторы: шире контент и масштаб, чтобы экран не пустовал ---- */
+      @media (min-width: 1536px) {
+        main { max-width: 1440px !important; }
+        .site-header { padding-left: max(24px, calc((100% - 1392px) / 2)) !important; padding-right: max(24px, calc((100% - 1392px) / 2)) !important; }
+        .workspace { grid-template-columns: 400px minmax(0, 1fr) !important; gap: 28px !important; }
+      }
+      @media (min-width: 1900px) { body { zoom: 1.15; } }
+      @media (min-width: 2300px) { body { zoom: 1.4; } }
+      @media (min-width: 3200px) { body { zoom: 1.8; } }
     }
     @keyframes glow-pulse { 0%, 100% { box-shadow: 0 4px 0 #2f2ab0, 0 14px 28px #7c4dff55, 0 0 0 0 #a78bfa66; } 50% { box-shadow: 0 4px 0 #2f2ab0, 0 14px 28px #7c4dff55, 0 0 0 10px #a78bfa00; } }
 
